@@ -1,6 +1,6 @@
 // Service worker: simpan tampilan aplikasi supaya tetap terbuka saat offline.
 // Data dari Apps Script tidak di-cache di sini (sudah disimpan di localStorage oleh halaman).
-const CACHE = 'smart-display-v3';
+const CACHE = 'smart-display-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './bricolage.woff2', './jakarta.woff2'];
 
 self.addEventListener('install', (e) => {

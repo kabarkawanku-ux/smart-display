@@ -88,6 +88,11 @@
     text-shadow: 0 0 60px color-mix(in srgb, var(--glow) 35%, transparent);
   }
   .clock .colon { opacity: 0.55; margin: 0 0.05em; position: relative; top: -0.06em; }
+  .clock .sec {
+    font-size: 0.26em; font-weight: 300; opacity: 0.6;
+    margin-left: 0.12em; letter-spacing: 0;
+    display: inline-block; width: 1.25em; /* lebar tetap supaya jam tidak bergeser tiap detik */
+  }
 
   .next { margin-top: 2.2vh; font-size: clamp(18px, 3.2vh, 28px); color: var(--text-soft); min-height: 1.3em; }
   .next b { color: var(--text); font-weight: 600; }
@@ -130,7 +135,7 @@
   .panel h2 .count { font-family: var(--body); font-size: 14px; font-weight: 500; color: var(--text-faint); }
   .sec { display: flex; flex-direction: column; min-height: 0; }
   .sec.agenda { flex: 0 1 auto; max-height: 50%; }
-  .sec.todos { flex: 1 1 auto; margin-top: 2.8vh; padding-top: 2.6vh; border-top: 1px solid var(--panel-line); }
+  .sec.todos { flex: 0 1 auto; margin-top: 2.8vh; padding-top: 2.6vh; border-top: 1px solid var(--panel-line); }
   ul { list-style: none; overflow: hidden; }
 
   .ev { display: grid; grid-template-columns: 4.6em 1fr; gap: 14px; padding: 1vh 0; align-items: start; }
@@ -153,6 +158,26 @@
   .todo.armed .box svg { opacity: 1; }
   .todo.armed .tag { color: var(--sun); }
   .todo:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+
+  /* Teks harian */
+  .daily { margin-top: auto; padding-top: 2.4vh; border-top: 1px solid var(--panel-line); }
+  .daily .arab {
+    font-family: 'Noto Naskh Arabic', 'Amiri', 'Scheherazade New', serif;
+    direction: rtl; text-align: right;
+    font-size: clamp(20px, 3.4vh, 28px); line-height: 1.75;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 0.8vh;
+  }
+  .daily .text {
+    font-size: 16px; line-height: 1.55; color: var(--text-soft);
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .daily.quote .text {
+    font-family: var(--display); font-variation-settings: 'opsz' 48;
+    font-size: clamp(19px, 3.1vh, 25px); font-weight: 400; line-height: 1.35; color: var(--text);
+    letter-spacing: -0.005em;
+  }
+  .daily .src { font-size: 13px; font-weight: 600; color: var(--text-faint); margin-top: 0.9vh; }
 
   .empty { color: var(--text-soft); font-size: 16px; padding: 1vh 0; line-height: 1.5; }
   .err { color: var(--alert); font-size: 15px; padding: 1vh 0; line-height: 1.5; }
@@ -212,6 +237,7 @@
       <h2>Tugas <span class="count" id="todoCount"></span></h2>
       <ul id="todos"></ul>
     </div>
+    <div class="daily" id="daily" hidden></div>
   </aside>
 </div>
 <div class="status" id="status"></div>
@@ -271,7 +297,7 @@
   /* ---------- Tick tiap detik ---------- */
   function tick() {
     var now = jkt();
-    $('clock').innerHTML = pad(now.h) + '<span class="colon">:</span>' + pad(now.m);
+    $('clock').innerHTML = pad(now.h) + '<span class="colon">:</span>' + pad(now.m) + '<span class="sec">' + pad(now.s) + '</span>';
     $('date').textContent = new Date().toLocaleDateString('id-ID', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     if (state.lastDate && state.lastDate !== now.date) load(); // ganti hari
@@ -437,8 +463,20 @@
     }
 
     renderTodos();
+    renderDaily();
     tick();
     renderStatus();
+  }
+
+  function renderDaily() {
+    var el = $('daily'), dl = state.data.daily;
+    if (!dl || !dl.ok || !dl.data || !dl.data.text) { el.hidden = true; return; }
+    var x = dl.data;
+    el.hidden = false;
+    el.className = 'daily ' + x.type;
+    el.innerHTML = (x.type === 'ayat' && x.arab ? '<div class="arab" lang="ar">' + esc(x.arab) + '</div>' : '')
+      + '<div class="text">' + esc(x.type === 'quote' ? '\u201C' + x.text + '\u201D' : x.text) + '</div>'
+      + (x.source ? '<div class="src">' + esc(x.source) + '</div>' : '');
   }
 
   var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#2a1a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
