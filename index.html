@@ -161,34 +161,42 @@
     margin-bottom: 1.4vh;
   }
   .panel h2 .count { font-family: var(--body); font-size: 14px; font-weight: 500; color: var(--text-faint); }
-  .sec { display: flex; flex-direction: column; min-height: 0; }
-  .sec.agenda { flex: 0 1 auto; max-height: 50%; }
-  .sec.todos { flex: 0 1 auto; margin-top: 2.8vh; padding-top: 2.6vh; border-top: 1px solid var(--panel-line); }
-  ul { list-style: none; overflow: hidden; }
+  /* Satu daftar: agenda (jam di kiri) dan tugas (lingkaran di kiri) */
+  .list { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  ul { list-style: none; }
+  .item {
+    display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto; gap: 14px; align-items: center;
+    padding: 1vh 10px; margin: 0 -10px; border-radius: 14px; cursor: pointer; transition: background 0.25s;
+  }
+  .item:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+  .item .title { min-width: 0; }
+  .item .tag { font-size: 13px; font-weight: 600; color: var(--alert); white-space: nowrap; }
 
-  .ev { display: grid; grid-template-columns: 4.6em 1fr; gap: 14px; padding: 1vh 0; align-items: start; }
+  .item.ev { align-items: start; }
   .ev .time { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--text-soft); padding-top: 2px; }
   .ev .time small { display: block; font-weight: 400; color: var(--text-faint); font-size: 13px; }
-  .ev .body { min-width: 0; border-left: 2px solid var(--panel-line); padding-left: 14px; }
-  .ev .title { font-size: 18px; font-weight: 500; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .ev .meta { font-size: 14px; color: var(--text-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ev.now .body { border-left-color: var(--sun); }
-  .ev.now .time { color: var(--sun); }
-  .ev.now .meta { color: var(--sun); opacity: 0.85; }
+  .ev .title { font-size: 18px; font-weight: 600; line-height: 1.3; border-left: 2px solid var(--panel-line); padding-left: 14px; }
+  .ev .title b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+  .ev .meta { display: block; font-size: 14px; font-weight: 400; color: var(--text-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev.now .title { border-left-color: var(--sun); }
+  .ev.now .time, .ev.now .meta { color: var(--sun); }
 
-  .todo { display: flex; align-items: center; gap: 14px; padding: 1.15vh 10px; margin: 0 -10px; border-radius: 14px; cursor: pointer; transition: background 0.25s; }
-  .todo .box { width: 24px; height: 24px; flex: none; border: 2px solid var(--text-faint); border-radius: 50%; display: grid; place-items: center; transition: all 0.25s; }
-  .todo .box svg { width: 14px; height: 14px; opacity: 0; transition: opacity 0.2s; }
-  .todo .txt { flex: 1; min-width: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .todo .tag { font-size: 13px; font-weight: 600; flex: none; color: var(--alert); }
-  .todo.armed { background: rgba(255, 210, 122, 0.14); }
-  .todo.armed .box { border-color: var(--sun); background: var(--sun); }
-  .todo.armed .box svg { opacity: 1; }
-  .todo.armed .tag { color: var(--sun); }
-  .todo:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+  .task .lead { display: flex; justify-content: flex-end; padding-right: 2px; }
+  .task .box { width: 22px; height: 22px; border: 2px solid var(--text-faint); border-radius: 50%; display: grid; place-items: center; transition: all 0.25s; }
+  .task .box svg { width: 13px; height: 13px; opacity: 0; transition: opacity 0.2s; }
+  .task .title { font-size: 17px; font-weight: 400; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 16px; }
+
+  .item.armed { background: rgba(255, 210, 122, 0.14); }
+  .item.armed .tag { color: var(--sun); }
+  .task.armed .box { border-color: var(--sun); background: var(--sun); }
+  .task.armed .box svg { opacity: 1; }
+  .item.leaving { opacity: 0; transform: translateX(12px); transition: opacity 0.35s, transform 0.35s; }
+
+  .gap { height: 1.2vh; }
+  .more { font-size: 14px; color: var(--text-faint); padding: 0.8vh 0 0 calc(4.6em + 30px); }
 
   /* Teks harian */
-  .daily { margin-top: auto; padding-top: 2.4vh; border-top: 1px solid var(--panel-line); }
+  .daily { flex: none; margin-top: 2.2vh; padding-top: 2.2vh; border-top: 1px solid var(--panel-line); }
   .daily .arab {
     font-family: 'Noto Naskh Arabic', 'Amiri', 'Scheherazade New', serif;
     direction: rtl; text-align: right;
@@ -263,14 +271,8 @@
   </section>
 
   <aside class="panel">
-    <div class="sec agenda">
-      <h2>Hari ini <span class="count" id="agendaCount"></span></h2>
-      <ul id="agenda"></ul>
-    </div>
-    <div class="sec todos">
-      <h2>Tugas <span class="count" id="todoCount"></span></h2>
-      <ul id="todos"></ul>
-    </div>
+    <h2>Hari ini <span class="count" id="listCount"></span></h2>
+    <div class="list" id="list"><ul id="items"></ul></div>
     <div class="daily" id="daily" hidden></div>
   </aside>
 </div>
@@ -289,11 +291,12 @@
 
 <script>
   var TZ = 'Asia/Jakarta';
-  var REFRESH_MS = 15 * 60 * 1000;
+  var REFRESH_MS = 5 * 60 * 1000;
+  var DONE_TTL = 30 * 60 * 1000; // item yang dicentang disembunyikan 30 menit sambil menunggu Notion
   var HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
     'Rajab', "Sya'ban", 'Ramadhan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'];
 
-  var state = { data: null, lastOk: null, offline: false, lastDate: null, armedId: null, armedTimer: null, hidden: {}, arcKey: null };
+  var state = { data: null, lastOk: null, offline: false, lastDate: null, armedId: null, armedTimer: null, arcKey: null, done: loadDone() };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -335,6 +338,7 @@
     $('date').textContent = new Date().toLocaleDateString('id-ID', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     if (state.lastDate && state.lastDate !== now.date) load(); // ganti hari
+    if (now.s === 0 && state.data) renderList();                // agenda yang sudah lewat langsung hilang
     state.lastDate = now.date;
 
     updatePhase(now);
@@ -483,24 +487,7 @@
       $('weather').innerHTML = '<div class="err">Cuaca gagal dimuat</div>';
     }
 
-    // Agenda
-    if (d.agenda.ok) {
-      var nowMs = Date.now();
-      var items = d.agenda.data;
-      $('agendaCount').textContent = items.length ? items.length + ' agenda' : '';
-      $('agenda').innerHTML = items.length ? items.map(function (e) {
-        var endMs = e.end ? new Date(e.end).getTime() : new Date(e.start).getTime() + 3600000;
-        var ongoing = !e.allDay && new Date(e.start).getTime() <= nowMs && endMs > nowMs;
-        var time = e.allDay ? 'Seharian' : fmtTime(e.start) + (e.end ? '<small>s.d. ' + fmtTime(e.end) + '</small>' : '');
-        var meta = ongoing ? 'Sedang berlangsung' + (e.location ? ', ' + esc(e.location) : '') : esc(e.location || '');
-        return '<li class="ev' + (ongoing ? ' now' : '') + '"><div class="time">' + time + '</div><div class="body"><div class="title">' + esc(e.title) + '</div>' + (meta ? '<div class="meta">' + meta + '</div>' : '') + '</div></li>';
-      }).join('') : '<li class="empty">Tidak ada agenda tersisa hari ini.</li>';
-    } else {
-      $('agendaCount').textContent = '';
-      $('agenda').innerHTML = '<li class="err">Agenda gagal dimuat: ' + esc(d.agenda.error) + '</li>';
-    }
-
-    renderTodos();
+    renderList();
     renderDaily();
     tick();
     renderStatus();
@@ -519,17 +506,88 @@
 
   var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#2a1a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  function renderTodos() {
-    var t = state.data.todos;
-    if (!t.ok) { $('todoCount').textContent = ''; $('todos').innerHTML = '<li class="err">Tugas gagal dimuat: ' + esc(t.error) + '</li>'; return; }
-    var items = t.data.filter(function (x) { return !state.hidden[x.id]; });
-    $('todoCount').textContent = items.length ? items.length + ' belum selesai' : '';
-    $('todos').innerHTML = items.length ? items.map(function (x) {
-      var armed = state.armedId === x.id;
-      var tag = armed ? 'Tap lagi untuk selesai' : (x.overdue ? 'Lewat tenggat' : '');
-      return '<li class="todo' + (armed ? ' armed' : '') + '" data-id="' + esc(x.id) + '" tabindex="0" role="button"><span class="box">' + CHECK + '</span><span class="txt">' + esc(x.title) + '</span><span class="tag">' + tag + '</span></li>';
-    }).join('') : '<li class="empty">Tugas hari ini sudah beres semua.</li>';
+  /* ---------- Daftar gabungan agenda + tugas ---------- */
+  function loadDone() {
+    try {
+      var o = JSON.parse(localStorage.getItem('sd_done') || '{}'), now = Date.now();
+      Object.keys(o).forEach(function (k) { if (now - o[k] > DONE_TTL) delete o[k]; });
+      return o;
+    } catch (e) { return {}; }
   }
+  function saveDone() { try { localStorage.setItem('sd_done', JSON.stringify(state.done)); } catch (e) {} }
+  function isDone(id) { return state.done[id] && Date.now() - state.done[id] < DONE_TTL; }
+  function evEnd(e) { return e.end ? new Date(e.end).getTime() : new Date(e.start).getTime() + 3600000; }
+
+  function renderList() {
+    var d = state.data;
+    if (!d) return;
+    var nowMs = Date.now(), rows = [], nEv = 0, nTask = 0;
+
+    if (d.agenda.ok) {
+      var evs = d.agenda.data.filter(function (e) { return !isDone(e.id) && (e.allDay || evEnd(e) > nowMs); });
+      evs.sort(function (a, b) {
+        if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+        return new Date(a.start) - new Date(b.start);
+      });
+      nEv = evs.length;
+      evs.forEach(function (e) {
+        var ongoing = !e.allDay && new Date(e.start).getTime() <= nowMs && evEnd(e) > nowMs;
+        var armed = state.armedId === e.id;
+        var time = e.allDay ? 'Seharian' : fmtTime(e.start) + (e.end ? '<small>s.d. ' + fmtTime(e.end) + '</small>' : '');
+        var meta = ongoing ? 'Sedang berlangsung' + (e.location ? ', ' + esc(e.location) : '') : esc(e.location || '');
+        rows.push('<li class="item ev' + (ongoing ? ' now' : '') + (armed ? ' armed' : '') + '" data-id="' + esc(e.id) + '" data-kind="event" tabindex="0" role="button">'
+          + '<div class="time">' + time + '</div>'
+          + '<div class="title"><b>' + esc(e.title) + '</b>' + (meta ? '<span class="meta">' + meta + '</span>' : '') + '</div>'
+          + '<div class="tag">' + (armed ? 'Tap lagi' : '') + '</div></li>');
+      });
+    } else {
+      rows.push('<li class="err">Agenda gagal dimuat: ' + esc(d.agenda.error) + '</li>');
+    }
+
+    if (d.todos.ok) {
+      var tasks = d.todos.data.filter(function (t) { return !isDone(t.id); });
+      nTask = tasks.length;
+      if (nTask && rows.length) rows.push('<li class="gap" aria-hidden="true"></li>');
+      tasks.forEach(function (t) {
+        var armed = state.armedId === t.id;
+        rows.push('<li class="item task' + (armed ? ' armed' : '') + '" data-id="' + esc(t.id) + '" data-kind="task" tabindex="0" role="button">'
+          + '<div class="lead"><span class="box">' + CHECK + '</span></div>'
+          + '<div class="title">' + esc(t.title) + '</div>'
+          + '<div class="tag">' + (armed ? 'Tap lagi' : (t.overdue ? 'Lewat tenggat' : '')) + '</div></li>');
+      });
+    } else {
+      rows.push('<li class="err">Tugas gagal dimuat: ' + esc(d.todos.error) + '</li>');
+    }
+
+    var parts = [];
+    if (nEv) parts.push(nEv + ' agenda');
+    if (nTask) parts.push(nTask + ' tugas');
+    $('listCount').textContent = parts.join(', ');
+    $('items').innerHTML = rows.length ? rows.join('') : '<li class="empty">Tidak ada agenda dan tugas tersisa hari ini.</li>';
+    fitList();
+  }
+
+  // Kalau daftar lebih panjang dari ruang yang ada, potong rapi dan tulis sisanya
+  function fitList() {
+    var box = $('list'), ul = $('items');
+    var items = ul.querySelectorAll('.item');
+    var hidden = 0;
+    for (var i = items.length - 1; i >= 0 && ul.scrollHeight > box.clientHeight; i--) {
+      items[i].remove();
+      hidden++;
+      var last = ul.lastElementChild;
+      if (last && last.classList.contains('gap')) last.remove();
+    }
+    if (hidden) {
+      var more = document.createElement('li');
+      more.className = 'more';
+      more.textContent = '+' + hidden + ' lainnya';
+      ul.appendChild(more);
+      var all = ul.querySelectorAll('.item');
+      if (ul.scrollHeight > box.clientHeight && all.length) { all[all.length - 1].remove(); more.textContent = '+' + (hidden + 1) + ' lainnya'; }
+    }
+  }
+  window.addEventListener('resize', function () { renderList(); });
 
   function renderStatus() {
     var el = $('status');
@@ -569,27 +627,29 @@
     return { icon: svg('cloud'), label: 'Berawan' };
   }
 
-  /* ---------- Tugas: tap 2x untuk selesai ---------- */
-  function onTodo(li) {
-    var id = li.dataset.id;
+  /* ---------- Agenda & tugas: tap 2x untuk selesai ---------- */
+  function onItem(li) {
+    var id = li.dataset.id, kind = li.dataset.kind;
     clearTimeout(state.armedTimer);
     if (state.armedId !== id) {
       state.armedId = id;
-      state.armedTimer = setTimeout(function () { state.armedId = null; renderTodos(); }, 3000);
-      renderTodos();
+      state.armedTimer = setTimeout(function () { state.armedId = null; renderList(); }, 3000);
+      renderList();
       return;
     }
     state.armedId = null;
-    state.hidden[id] = true;
-    renderTodos();
-    api('complete', { id: id })
-      .then(function () { load(); })
-      .catch(function () { delete state.hidden[id]; renderTodos(); flash('Gagal menandai selesai di Notion. Coba lagi.'); });
+    li.classList.add('leaving');
+    state.done[id] = Date.now();
+    saveDone();
+    setTimeout(renderList, 350);
+    api('complete', { id: id, kind: kind })
+      .then(function () { setTimeout(load, 20000); }) // beri waktu Notion memproses sebelum ambil ulang
+      .catch(function () { delete state.done[id]; saveDone(); renderList(); flash('Gagal menandai selesai di Notion. Coba lagi.'); });
   }
-  $('todos').addEventListener('click', function (ev) { var li = ev.target.closest('.todo'); if (li) onTodo(li); });
-  $('todos').addEventListener('keydown', function (ev) {
+  $('items').addEventListener('click', function (ev) { var li = ev.target.closest('.item'); if (li) onItem(li); });
+  $('items').addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    var li = ev.target.closest('.todo'); if (li) { ev.preventDefault(); onTodo(li); }
+    var li = ev.target.closest('.item'); if (li) { ev.preventDefault(); onItem(li); }
   });
 
   function flash(msg) {
@@ -627,7 +687,6 @@
         state.data = data;
         state.lastOk = Date.now();
         state.offline = false;
-        state.hidden = {};
         try { localStorage.setItem('sd_last', JSON.stringify({ data: data, at: state.lastOk })); } catch (e) {}
         render();
       })
