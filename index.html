@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Smart Display</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --line: #262c36;
+    --accent-prayer: #3fb68b;
+    --accent-agenda: #e3b341;
+    --danger: #f0716b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 18px;
+    transition: filter 1s, opacity 1s;
+    -webkit-user-select: none; user-select: none;
+  }
+  body.night { filter: brightness(0.55); }
+
+  .wrap { display: grid; grid-template-columns: 60% 40%; height: 100vh; }
+  .left, .right { padding: 3vh 3vw; display: flex; flex-direction: column; min-height: 0; }
+  .right { border-left: 1px solid var(--line); gap: 3vh; }
+
+  /* Jam */
+  .clock { font-size: clamp(80px, 24vh, 240px); font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .clock .sec { font-size: 0.3em; color: var(--muted); font-weight: 400; margin-left: 0.15em; }
+  .date { font-size: clamp(20px, 4vh, 36px); margin-top: 1.5vh; }
+  .hijri { font-size: clamp(16px, 3vh, 26px); color: var(--muted); margin-top: 0.5vh; }
+
+  /* Sholat */
+  .prayer { margin-top: auto; }
+  .next { display: flex; align-items: baseline; gap: 14px; margin-bottom: 1.5vh; }
+  .next .label { color: var(--muted); }
+  .next .name { color: var(--accent-prayer); font-weight: 600; font-size: clamp(20px, 3.5vh, 32px); }
+  .next .count { font-variant-numeric: tabular-nums; font-size: clamp(20px, 3.5vh, 32px); }
+  .times { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .slot { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.4vh 0; text-align: center; }
+  .slot .n { color: var(--muted); font-size: 15px; }
+  .slot .t { font-size: clamp(18px, 3.2vh, 28px); font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .slot.minor { opacity: 0.6; }
+  .slot.is-next { border-color: var(--accent-prayer); background: rgba(63,182,139,0.12); }
+  .slot.is-next .n, .slot.is-next .t { color: var(--accent-prayer); }
+
+  /* Cuaca */
+  .weather { display: flex; align-items: center; gap: 18px; margin-top: 3vh; }
+  .weather .icon { font-size: clamp(32px, 6vh, 56px); }
+  .weather .temp { font-size: clamp(28px, 5.5vh, 50px); font-weight: 600; }
+  .weather .desc { color: var(--muted); line-height: 1.4; }
+
+  /* Panel kanan */
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 1.2vh; font-weight: 600; }
+  .section { display: flex; flex-direction: column; min-height: 0; }
+  .agenda { flex: 0 1 auto; max-height: 45%; }
+  .todos { flex: 1 1 auto; }
+  ul { list-style: none; overflow: hidden; }
+  .ev { padding: 1.1vh 0 1.1vh 12px; border-left: 3px solid var(--line); margin-bottom: 0.8vh; }
+  .ev.now { border-left-color: var(--accent-agenda); }
+  .ev .time { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .ev.now .time { color: var(--accent-agenda); }
+  .ev .title { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .todo { display: flex; align-items: center; gap: 12px; padding: 1.2vh 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .todo .box { width: 24px; height: 24px; flex: none; border: 2px solid var(--muted); border-radius: 50%; }
+  .todo .txt { flex: 1; min-width: 0; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .todo .tag { font-size: 13px; color: var(--danger); flex: none; }
+  .todo.armed { background: rgba(63,182,139,0.12); }
+  .todo.armed .box { border-color: var(--accent-prayer); background: var(--accent-prayer); }
+  .todo.armed .tag { color: var(--accent-prayer); }
+
+  .empty, .err { color: var(--muted); font-size: 16px; padding: 1vh 0; }
+  .err { color: var(--danger); }
+
+  /* Layar setup */
+  .setup { position: fixed; inset: 0; background: var(--bg); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .setup.show { display: flex; }
+  .setup form { width: min(560px, 90vw); display: flex; flex-direction: column; gap: 14px; }
+  .setup h1 { font-size: 26px; }
+  .setup p { color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .setup label { font-size: 14px; color: var(--muted); }
+  .setup input { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); margin-top: 4px; }
+  .setup button { padding: 14px; font-size: 17px; border: 0; border-radius: 10px; background: var(--accent-prayer); color: #06140e; font-weight: 600; }
+  .setup .msg { color: var(--danger); font-size: 15px; min-height: 1.2em; }
+
+  .status { position: fixed; right: 14px; bottom: 10px; font-size: 12px; color: var(--muted); }
+  .status.offline { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date"></div>
+    <div class="hijri" id="hijri"></div>
+
+    <div class="prayer">
+      <div class="next" id="next"></div>
+      <div class="times" id="times"></div>
+    </div>
+
+    <div class="weather" id="weather"></div>
+  </div>
+
+  <div class="right">
+    <div class="section agenda">
+      <h2>Agenda hari ini</h2>
+      <ul id="agenda"></ul>
+    </div>
+    <div class="section todos">
+      <h2>To-do</h2>
+      <ul id="todos"></ul>
+    </div>
+  </div>
+</div>
+<div class="status" id="status"></div>
+
+<div class="setup" id="setup">
+  <form id="setupForm" autocomplete="off">
+    <h1>Hubungkan Smart Display</h1>
+    <p>Tempel Web app URL dari Apps Script dan APP_KEY dari Execution log. Disimpan hanya di tablet ini. Untuk membuka layar ini lagi, tahan jam selama 3 detik.</p>
+    <label>Web app URL (berakhiran /exec)<input id="cfgApi" type="url" required placeholder="https://script.google.com/macros/s/.../exec"></label>
+    <label>APP_KEY<input id="cfgKey" type="text" required spellcheck="false"></label>
+    <div class="msg" id="setupMsg"></div>
+    <button type="submit">Simpan &amp; mulai</button>
+  </form>
+</div>
+
+<script>
+  var TZ = 'Asia/Jakarta';
+  var REFRESH_MS = 15 * 60 * 1000;
+  var HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
+    'Rajab', "Sya'ban", 'Ramadhan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'];
+
+  var state = { data: null, lastOk: null, offline: false, lastDate: null, armedId: null, armedTimer: null, hidden: {} };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // Waktu Jakarta, tidak tergantung setelan zona waktu tablet
+  function jkt(d) {
+    var f = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var o = {};
+    f.formatToParts(d || new Date()).forEach(function (p) { o[p.type] = p.value; });
+    return { h: Number(o.hour) % 24, m: Number(o.minute), s: Number(o.second), date: o.year + '-' + o.month + '-' + o.day };
+  }
+  function toSec(hhmm) { var p = hhmm.split(':'); return Number(p[0]) * 3600 + Number(p[1]) * 60; }
+  function fmtTime(iso) { return new Date(iso).toLocaleTimeString('id-ID', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }); }
+
+  /* ---------- Tick tiap detik ---------- */
+  function tick() {
+    var now = jkt();
+    $('clock').innerHTML = pad(now.h) + ':' + pad(now.m) + '<span class="sec">' + pad(now.s) + '</span>';
+    $('date').textContent = new Date().toLocaleDateString('id-ID', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    if (state.lastDate && state.lastDate !== now.date) load(); // ganti hari
+    state.lastDate = now.date;
+
+    renderPrayerLive(now);
+  }
+
+  function renderPrayerLive(now) {
+    var p = state.data && state.data.prayer;
+    if (!p || !p.ok) return;
+    var nowSec = now.h * 3600 + now.m * 60 + now.s;
+    var main = p.data.times.filter(function (t) { return !t.minor; });
+    var next = null, target = 0;
+    for (var i = 0; i < main.length; i++) {
+      if (toSec(main[i].time) > nowSec) { next = main[i]; target = toSec(main[i].time); break; }
+    }
+    if (!next) { next = main[0]; target = toSec(main[0].time) + 86400; } // Subuh besok (perkiraan)
+
+    var diff = target - nowSec;
+    $('next').innerHTML = '<span class="label">Berikutnya</span><span class="name">' + esc(next.name) + '</span>'
+      + '<span class="count">-' + pad(Math.floor(diff / 3600)) + ':' + pad(Math.floor(diff % 3600 / 60)) + ':' + pad(diff % 60) + '</span>';
+
+    var slots = $('times').children;
+    for (var j = 0; j < slots.length; j++) slots[j].classList.toggle('is-next', slots[j].dataset.name === next.name);
+
+    // Mode malam: Isya sampai Subuh
+    var isya = toSec(main[main.length - 1].time), subuh = toSec(main[0].time);
+    document.body.classList.toggle('night', nowSec >= isya || nowSec < subuh);
+  }
+
+  /* ---------- Render data ---------- */
+  function render() {
+    var d = state.data;
+    if (!d) return;
+
+    // Sholat & Hijriah
+    if (d.prayer.ok) {
+      var h = d.prayer.data.hijri;
+      $('hijri').textContent = h.day + ' ' + HIJRI_MONTHS[h.month - 1] + ' ' + h.year + ' H';
+      $('times').innerHTML = d.prayer.data.times.map(function (t) {
+        return '<div class="slot' + (t.minor ? ' minor' : '') + '" data-name="' + esc(t.name) + '"><div class="n">' + esc(t.name) + '</div><div class="t">' + esc(t.time) + '</div></div>';
+      }).join('');
+    } else {
+      $('times').innerHTML = '<div class="err">Jadwal sholat gagal dimuat</div>';
+    }
+
+    // Cuaca
+    if (d.weather.ok) {
+      var w = d.weather.data, info = weatherInfo(w.code, w.isDay);
+      $('weather').innerHTML = '<div class="icon">' + info.icon + '</div><div class="temp">' + w.temp + '°</div>'
+        + '<div class="desc">' + esc(info.label) + ' · ' + esc(d.location) + '<br>' + w.min + '°/' + w.max + '° · Hujan ' + w.rainChance + '%</div>';
+    } else {
+      $('weather').innerHTML = '<div class="err">Cuaca gagal dimuat</div>';
+    }
+
+    // Agenda
+    if (d.agenda.ok) {
+      var nowMs = Date.now();
+      $('agenda').innerHTML = d.agenda.data.length ? d.agenda.data.map(function (e) {
+        var endMs = e.end ? new Date(e.end).getTime() : new Date(e.start).getTime() + 3600000;
+        var ongoing = !e.allDay && new Date(e.start).getTime() <= nowMs && endMs > nowMs;
+        var time = e.allDay ? 'Seharian' : fmtTime(e.start) + (e.end ? ' – ' + fmtTime(e.end) : '');
+        if (e.location) time += ' · ' + esc(e.location);
+        return '<li class="ev' + (ongoing ? ' now' : '') + '"><div class="time">' + time + (ongoing ? ' · berlangsung' : '') + '</div><div class="title">' + esc(e.title) + '</div></li>';
+      }).join('') : '<li class="empty">Tidak ada agenda tersisa hari ini</li>';
+    } else {
+      $('agenda').innerHTML = '<li class="err">' + esc(d.agenda.error) + '</li>';
+    }
+
+    renderTodos();
+    renderPrayerLive(jkt());
+    renderStatus();
+  }
+
+  function renderTodos() {
+    var t = state.data.todos;
+    if (!t.ok) { $('todos').innerHTML = '<li class="err">' + esc(t.error) + '</li>'; return; }
+    var items = t.data.filter(function (x) { return !state.hidden[x.id]; });
+    $('todos').innerHTML = items.length ? items.map(function (x) {
+      var armed = state.armedId === x.id;
+      var tag = armed ? 'tap lagi' : (x.overdue ? 'lewat' : '');
+      return '<li class="todo' + (armed ? ' armed' : '') + '" data-id="' + esc(x.id) + '"><span class="box"></span><span class="txt">' + esc(x.title) + '</span><span class="tag">' + tag + '</span></li>';
+    }).join('') : '<li class="empty">Semua tugas hari ini beres</li>';
+  }
+
+  function renderStatus() {
+    var el = $('status');
+    var t = state.lastOk ? new Date(state.lastOk).toLocaleTimeString('id-ID', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '-';
+    el.textContent = (state.offline ? 'offline · data terakhir ' : 'update ') + t;
+    el.classList.toggle('offline', state.offline);
+  }
+
+  function weatherInfo(code, isDay) {
+    if (code === 0) return { icon: isDay ? '☀️' : '🌙', label: 'Cerah' };
+    if (code <= 2) return { icon: isDay ? '🌤️' : '☁️', label: 'Cerah berawan' };
+    if (code === 3) return { icon: '☁️', label: 'Berawan' };
+    if (code === 45 || code === 48) return { icon: '🌫️', label: 'Berkabut' };
+    if (code >= 51 && code <= 57) return { icon: '🌦️', label: 'Gerimis' };
+    if (code >= 61 && code <= 67) return { icon: '🌧️', label: 'Hujan' };
+    if (code >= 80 && code <= 82) return { icon: '🌧️', label: code === 82 ? 'Hujan deras' : 'Hujan lokal' };
+    if (code >= 95) return { icon: '⛈️', label: 'Badai petir' };
+    return { icon: '🌡️', label: 'Cuaca' };
+  }
+
+  /* ---------- To-do: tap 2x untuk selesai ---------- */
+  $('todos').addEventListener('click', function (ev) {
+    var li = ev.target.closest('.todo');
+    if (!li) return;
+    var id = li.dataset.id;
+    clearTimeout(state.armedTimer);
+
+    if (state.armedId !== id) {
+      state.armedId = id;
+      state.armedTimer = setTimeout(function () { state.armedId = null; renderTodos(); }, 3000);
+      renderTodos();
+      return;
+    }
+    state.armedId = null;
+    state.hidden[id] = true; // langsung hilang dari layar
+    renderTodos();
+    api('complete', { id: id })
+      .then(function () { load(); })
+      .catch(function () { delete state.hidden[id]; renderTodos(); flash('Gagal update Notion'); });
+  });
+
+  function flash(msg) {
+    var el = $('status');
+    el.textContent = msg;
+    el.classList.add('offline');
+    setTimeout(renderStatus, 4000);
+  }
+
+  /* ---------- Koneksi ke Apps Script ---------- */
+  var cfg = loadCfg();
+
+  function loadCfg() {
+    try { return JSON.parse(localStorage.getItem('sd_cfg') || 'null'); } catch (e) { return null; }
+  }
+
+  function api(action, extra) {
+    if (!cfg) return Promise.reject(new Error('belum disetel'));
+    var body = Object.assign({ action: action, key: cfg.key }, extra || {});
+    return fetch(cfg.api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain: tanpa preflight CORS
+      body: JSON.stringify(body),
+      redirect: 'follow',
+    }).then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { var err = new Error(j.error || 'gagal'); err.server = true; throw err; }
+        return j.result;
+      });
+  }
+
+  function load() {
+    if (!cfg) return;
+    api('data')
+      .then(function (data) {
+        state.data = data;
+        state.lastOk = Date.now();
+        state.offline = false;
+        state.hidden = {};
+        try { localStorage.setItem('sd_last', JSON.stringify({ data: data, at: state.lastOk })); } catch (e) {}
+        render();
+      })
+      .catch(function (err) {
+        if (err.server && err.message === 'unauthorized') { openSetup('APP_KEY ditolak. Cek lagi kuncinya.'); return; }
+        state.offline = true;
+        renderStatus();
+      });
+  }
+
+  /* ---------- Layar setup ---------- */
+  function openSetup(msg) {
+    $('cfgApi').value = cfg ? cfg.api : '';
+    $('cfgKey').value = cfg ? cfg.key : '';
+    $('setupMsg').textContent = msg || '';
+    $('setup').classList.add('show');
+  }
+
+  $('setupForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var next = { api: $('cfgApi').value.trim(), key: $('cfgKey').value.trim() };
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(next.api)) {
+      $('setupMsg').textContent = 'URL harus berbentuk https://script.google.com/macros/s/.../exec';
+      return;
+    }
+    $('setupMsg').textContent = 'Mengecek koneksi...';
+    var prev = cfg;
+    cfg = next;
+    api('data').then(function (data) {
+      try { localStorage.setItem('sd_cfg', JSON.stringify(cfg)); } catch (e) {}
+      $('setup').classList.remove('show');
+      state.data = data; state.lastOk = Date.now(); state.offline = false;
+      render();
+      goFullscreen();
+    }).catch(function (err) {
+      cfg = prev;
+      $('setupMsg').textContent = err.message === 'unauthorized'
+        ? 'APP_KEY salah.'
+        : 'Gagal terhubung: ' + err.message + '. Cek URL dan pastikan akses deploy = Anyone.';
+    });
+  });
+
+  // Tahan jam 3 detik untuk membuka setup
+  (function () {
+    var t = null;
+    var clock = $('clock');
+    function start() { t = setTimeout(function () { openSetup(); }, 3000); }
+    function stop() { clearTimeout(t); }
+    clock.addEventListener('touchstart', start, { passive: true });
+    clock.addEventListener('touchend', stop);
+    clock.addEventListener('touchmove', stop, { passive: true });
+    clock.addEventListener('mousedown', start);
+    clock.addEventListener('mouseup', stop);
+  })();
+
+  /* ---------- Layar penuh & layar tetap menyala ---------- */
+  function goFullscreen() {
+    var standalone = window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches;
+    if (standalone || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+    document.documentElement.requestFullscreen().catch(function () {});
+  }
+  // Di browser biasa (belum di-install), tap sekali di mana saja untuk layar penuh
+  document.addEventListener('click', goFullscreen);
+
+  var wakeLock = null;
+  function keepAwake() {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { keepAwake(); load(); }
+  });
+
+  /* ---------- Mulai ---------- */
+  try {
+    var cached = JSON.parse(localStorage.getItem('sd_last') || 'null');
+    if (cached) { state.data = cached.data; state.lastOk = cached.at; render(); }
+  } catch (e) {}
+
+  tick();
+  setInterval(tick, 1000);
+  keepAwake();
+  if (cfg) load(); else openSetup();
+  setInterval(load, REFRESH_MS);
+  window.addEventListener('online', load);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>
