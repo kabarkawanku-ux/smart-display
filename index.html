@@ -137,7 +137,6 @@
   .mark .n { font-size: clamp(13px, 2.1vh, 16px); color: var(--text-soft); }
   .mark .t { font-family: var(--display); font-size: clamp(18px, 3.4vh, 28px); font-weight: 500; font-variant-numeric: tabular-nums; font-variation-settings: 'opsz' 48; }
   .mark.past { opacity: 0.42; }
-  .mark.minor .t { font-size: clamp(15px, 2.6vh, 21px); font-weight: 400; }
   .mark.is-next .n, .mark.is-next .t { color: var(--sun); }
   .mark.is-next .n { font-weight: 600; }
   .mark.soon { animation: breathe 2.4s ease-in-out infinite; }
@@ -332,6 +331,7 @@
   .box2 label { display: block; font-size: 15px; font-weight: 600; color: var(--text-soft); margin-top: 14px; }
   .box2 .fld { width: 100%; margin-top: 6px; padding: 13px 14px; font: 500 18px var(--body); color: var(--text); background: rgba(0, 0, 0, 0.28); border: 1px solid var(--panel-line); border-radius: 12px; color-scheme: dark; user-select: text; -webkit-user-select: text; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .try { display: inline-flex; align-items: center; gap: 9px; } .try svg { width: 12px; height: 14px; }
   .box2 .ver { margin-right: auto; align-self: center; font-size: 15px; color: var(--text-soft); }
   .step { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 8px; margin-top: 6px; }
   .step button { font: 500 28px/1 var(--body); color: var(--text); background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 12px; min-height: 60px; cursor: pointer; }
@@ -466,8 +466,8 @@
 <div class="dlg" id="settings"><div class="box2">
   <h2>Pengaturan</h2>
   <div class="set full"><div>Adzan berbunyi untuk<small>Yang dimatikan tetap muncul sebagai pop up tanpa suara.</small></div><div class="choice" id="sAdzan"></div></div>
-  <div class="set"><div>Suara adzan<small id="sFile"></small></div><div class="choice"><button class="chip" id="sPick">Pilih file</button><button class="chip" id="sTest">Coba</button></div></div>
-  <div class="set"><div>Suara adzan Subuh<small id="sFile2"></small></div><div class="choice"><button class="chip" id="sPick2">Pilih file</button></div></div>
+  <div class="set"><div>Suara adzan<small id="sFile"></small></div><div class="choice"><button class="chip" id="sPick">Pilih file</button><button class="chip try" id="sTest"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
+  <div class="set"><div>Suara adzan Subuh<small id="sFile2"></small></div><div class="choice"><button class="chip" id="sPick2">Pilih file</button><button class="chip try" id="sTest2"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
   <div class="set"><div>Volume</div><input type="range" id="sVol" min="0" max="100" aria-label="Volume"></div>
   <div class="set"><div>Hitung mundur iqamah</div><div class="choice" id="sIqamah"></div></div>
   <div class="set"><div>Ingatkan sebelum agenda<small>Berlaku juga untuk tugas yang punya jam.</small></div><div class="choice" id="sLead"></div></div>
@@ -512,7 +512,7 @@
   var TZ = (function () {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'; } catch (e) { return 'Asia/Jakarta'; }
   })();
-  var VERSION = 12; // samakan dengan nomor di sw.js
+  var VERSION = 13; // samakan dengan nomor di sw.js
   var REFRESH_MS = 5 * 60 * 1000;
   var DONE_TTL = 30 * 60 * 1000; // item yang dicentang disembunyikan 30 menit sambil menunggu Notion
   var HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
@@ -1100,10 +1100,10 @@
     if (az.on) stopSound();
     pauseFocus('adzan');
     az.on = true; az.name = name; az.muted = false; az.iqEnd = 0; az.started = Date.now(); az.test = !!test;
-    var friday = name === 'Dzuhur' && weekday(jkt().date) === 5;
+    var friday = !test && name === 'Dzuhur' && weekday(jkt().date) === 5;
     az.friday = friday;
-    setText('aK', 'Waktunya sholat');
-    setText('aN', friday ? 'Jumat' : name);
+    setText('aK', test ? 'Mencoba suara adzan' : 'Waktunya sholat');
+    setText('aN', friday ? 'Jumat' : test && name !== 'Subuh' ? 'Adzan' : name);
     setText('aT', time.replace(':', '.') + (state.data && state.data.location ? ', ' + state.data.location : ''));
     setText('aH', '');
     $('aStop').textContent = 'Hentikan'; $('aMute').textContent = 'Bisukan'; $('aMute').hidden = false;
@@ -1150,7 +1150,7 @@
     if (left <= 0) { chime(); closeAdzan(); return; }
     setText('aN', mmss(left));
   }
-  function closeAdzan() { stopSound(); az.on = false; $('adzan').classList.remove('show'); showPop(); }
+  function closeAdzan() { stopSound(); az.on = false; $('adzan').classList.remove('show'); if (az.test) openSettings(); showPop(); }
   $('aStop').addEventListener('click', closeAdzan);
   $('aMute').addEventListener('click', function () {
     az.muted = !az.muted;
@@ -1510,7 +1510,9 @@
   $('sConn').addEventListener('click', function () { $('settings').classList.remove('show'); openSetup(); });
   $('sVol').addEventListener('input', function () { opt.vol = Number(this.value); saveOpt(); });
   $('sVol').addEventListener('change', function () { if (opt.vol > 0) bell([659.3, 880]); });
-  $('sTest').addEventListener('click', function () { $('settings').classList.remove('show'); var n = jkt(); startAdzan('Dzuhur', pad(n.h) + ':' + pad(n.m), true); });
+  function tryAdzan(name) { $('settings').classList.remove('show'); var n = jkt(); startAdzan(name, pad(n.h) + ':' + pad(n.m), true); }
+  $('sTest').addEventListener('click', function () { tryAdzan('Dzuhur'); });
+  $('sTest2').addEventListener('click', function () { tryAdzan('Subuh'); });
   var pickFor = 'adzan';
   $('sPick').addEventListener('click', function () { pickFor = 'adzan'; $('sInput').click(); });
   $('sPick2').addEventListener('click', function () { pickFor = 'subuh'; $('sInput').click(); });
