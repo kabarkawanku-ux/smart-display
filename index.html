@@ -332,6 +332,13 @@
   .box2 label { display: block; font-size: 15px; font-weight: 600; color: var(--text-soft); margin-top: 14px; }
   .box2 .fld { width: 100%; margin-top: 6px; padding: 13px 14px; font: 500 18px var(--body); color: var(--text); background: rgba(0, 0, 0, 0.28); border: 1px solid var(--panel-line); border-radius: 12px; color-scheme: dark; user-select: text; -webkit-user-select: text; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .step { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 8px; margin-top: 6px; }
+  .step button { font: 500 28px/1 var(--body); color: var(--text); background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 12px; min-height: 60px; cursor: pointer; }
+  .step .fld { margin: 0; padding: 0 6px; text-align: center; font: 500 32px var(--display); font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+  .step .fld::-webkit-inner-spin-button { appearance: none; margin: 0; }
+  .box2 h3 { font: 600 19px var(--body); margin-top: 20px; }
+  .ftime { cursor: pointer; }
+  .ftime.long { font-size: min(11.5vh, 10.5vw); }
   .box2 .msg { color: var(--alert); font-size: 16px; line-height: 1.45; margin-top: 12px; }
 
   /* ---------- Layar setup ---------- */
@@ -468,6 +475,16 @@
   <div class="foot"><button class="btn" id="sConn">Ubah koneksi</button><button class="btn main" id="sClose">Selesai</button></div>
   <input type="file" id="sInput" accept="audio/*" hidden>
 </div></div>
+
+<div class="dlg" id="timer"><form class="box2" id="timerForm" autocomplete="off">
+  <h2>Atur waktu</h2>
+  <h3>Fokus</h3>
+  <div class="two"><label>Menit<span class="step"><button type="button" data-step="tWm" data-by="-1" aria-label="Kurangi menit">&minus;</button><input class="fld" id="tWm" type="number" inputmode="numeric" min="0" max="180" required><button type="button" data-step="tWm" data-by="1" aria-label="Tambah menit">+</button></span></label><label>Detik<span class="step"><button type="button" data-step="tWs" data-by="-1" aria-label="Kurangi detik">&minus;</button><input class="fld" id="tWs" type="number" inputmode="numeric" min="0" max="59" required><button type="button" data-step="tWs" data-by="1" aria-label="Tambah detik">+</button></span></label></div>
+  <h3>Istirahat</h3>
+  <div class="two"><label>Menit<span class="step"><button type="button" data-step="tRm" data-by="-1" aria-label="Kurangi menit">&minus;</button><input class="fld" id="tRm" type="number" inputmode="numeric" min="0" max="60" required><button type="button" data-step="tRm" data-by="1" aria-label="Tambah menit">+</button></span></label><label>Detik<span class="step"><button type="button" data-step="tRs" data-by="-1" aria-label="Kurangi detik">&minus;</button><input class="fld" id="tRs" type="number" inputmode="numeric" min="0" max="59" required><button type="button" data-step="tRs" data-by="1" aria-label="Tambah detik">+</button></span></label></div>
+  <div class="msg" id="timerMsg" role="status"></div>
+  <div class="foot"><button class="btn" type="button" id="timerCancel">Batal</button><button class="btn main">Pakai waktu ini</button></div>
+</form></div>
 
 <div class="dlg" id="adder"><form class="box2" id="addForm" autocomplete="off">
   <h2>Tambah ke Notion</h2>
@@ -1243,12 +1260,19 @@
   }
 
   /* ---------- Fokus (pomodoro) ---------- */
-  var pomo = fetchStore('sd_pomo', { phase: 'focus', running: false, endsAt: 0, left: 0, round: 1, work: 25, rest: 5, id: '', task: '', day: '', count: 0, min: 0 });
+  var pomo = fetchStore('sd_pomo', { phase: 'focus', running: false, endsAt: 0, left: 0, round: 1, id: '', task: '', day: '', count: 0 });
+  // Durasi dalam detik. Versi lama menyimpan menit, jadi dikonversi sekali.
+  if (!pomo.workS) { pomo.workS = (pomo.work || 25) * 60; pomo.restS = (pomo.rest || 5) * 60; }
+  if (pomo.secs === undefined) pomo.secs = (pomo.min || 0) * 60;
   function savePomo() { store('sd_pomo', pomo); }
-  function phaseLen() { return (pomo.phase === 'focus' ? pomo.work : pomo.phase === 'long' ? pomo.rest * 3 : pomo.rest) * 60; }
+  function phaseLen() { return pomo.phase === 'focus' ? pomo.workS : pomo.phase === 'long' ? pomo.restS * 3 : pomo.restS; }
+  function human(sec) {
+    var m = Math.floor(sec / 60), d = sec % 60;
+    return (m ? m + ' menit' : '') + (m && d ? ' ' : '') + (d || !m ? d + ' detik' : '');
+  }
   function pomoLeft() { return pomo.running ? Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000)) : (pomo.left || phaseLen()); }
   function mmss(s) { return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
-  function today() { var d = jkt().date; if (pomo.day !== d) { pomo.day = d; pomo.count = 0; pomo.min = 0; } }
+  function today() { var d = jkt().date; if (pomo.day !== d) { pomo.day = d; pomo.count = 0; pomo.secs = 0; } }
 
   function startFocus() { pomo.endsAt = Date.now() + pomoLeft() * 1000; pomo.running = true; pomo.why = ''; savePomo(); renderFocus(); }
   function pauseFocus(why) {
@@ -1260,8 +1284,9 @@
     today();
     var was = pomo.phase;
     if (was === 'focus') {
-      if (counted) { pomo.count++; pomo.min += pomo.work; }
-      pomo.phase = pomo.round >= 4 ? 'long' : 'break';
+      if (counted) { pomo.count++; pomo.secs += pomo.workS; }
+      if (pomo.restS) pomo.phase = pomo.round >= 4 ? 'long' : 'break';
+      else pomo.round = pomo.round >= 4 ? 1 : pomo.round + 1; // tanpa istirahat
     } else {
       pomo.round = was === 'long' ? 1 : pomo.round + 1;
       pomo.phase = 'focus';
@@ -1273,7 +1298,7 @@
     if (was === 'focus') {
       var id = pomo.id, acts = [];
       if (id) acts.push({ label: 'Tugas sudah selesai', run: function () { finish(id, 'task'); pomo.id = ''; pomo.task = ''; savePomo(); renderFocus(); } });
-      pop({ when: 'Sesi fokus selesai', title: 'Istirahat ' + phaseLen() / 60 + ' menit', text: pomo.task || 'Berdiri, minum, jauhkan mata dari layar.', acts: acts, ttl: 120000 });
+      pop({ when: 'Sesi fokus selesai', title: pomo.restS ? 'Istirahat ' + human(phaseLen()) : 'Lanjut sesi ' + pomo.round + '?', text: pomo.task || 'Berdiri, minum, jauhkan mata dari layar.', acts: acts, ttl: 120000 });
     } else {
       pop({ when: 'Istirahat selesai', title: 'Siap sesi ' + pomo.round + '?', text: pomo.task, acts: [{ label: 'Mulai', run: function () { go('focus'); startFocus(); } }] });
     }
@@ -1286,6 +1311,7 @@
     if (view !== 'focus') return;
     var left = pomoLeft();
     setText('fTime', mmss(left));
+    $('fTime').classList.toggle('long', left >= 6000);
     $('fRing').style.strokeDashoffset = (1193.8 * (1 - left / phaseLen())).toFixed(1);
     setText('fNow', $('cClock').dataset.t + ', ' + $('next').textContent);
   }
@@ -1297,14 +1323,17 @@
     setText('fTask', f ? pomo.task : '');
     setText('fGo', pomo.running ? 'Jeda' : pomo.left ? 'Lanjutkan' : f ? 'Mulai' : 'Mulai istirahat');
     $('fSkip').textContent = f ? 'Lewati ke istirahat' : 'Lewati istirahat';
+    var preset = false;
     $('fLen').innerHTML = [[25, 5], [50, 10]].map(function (l) {
-      return '<button class="chip' + (pomo.work === l[0] ? ' on' : '') + '" data-w="' + l[0] + '" data-r="' + l[1] + '">' + l[0] + ' menit, istirahat ' + l[1] + '</button>';
-    }).join('');
+      var on = pomo.workS === l[0] * 60 && pomo.restS === l[1] * 60;
+      preset = preset || on;
+      return '<button class="chip' + (on ? ' on' : '') + '" data-w="' + l[0] * 60 + '" data-r="' + l[1] * 60 + '">' + l[0] + ' menit, istirahat ' + l[1] + '</button>';
+    }).join('') + '<button class="chip' + (preset ? '' : ' on') + '" data-own="1">' + (preset ? 'Atur sendiri' : human(pomo.workS) + ', ' + (pomo.restS ? 'istirahat ' + human(pomo.restS) : 'tanpa istirahat') + '. Ubah') + '</button>';
     var ts = state.data && state.data.todos.ok ? state.data.todos.data.filter(function (t) { return !isDone(t.id); }) : [];
     $('fPick').innerHTML = ts.map(function (t) {
       return '<button class="pick' + (t.id === pomo.id ? ' on' : '') + '" data-id="' + esc(t.id) + '"><i></i><span>' + esc(t.title) + '</span></button>';
     }).join('') || '<div class="empty">Tidak ada tugas hari ini. Kamu tetap bisa memulai tanpa memilih tugas.</div>';
-    $('fStat').innerHTML = pomo.count ? '<b>' + pomo.count + ' sesi</b> selesai hari ini, total ' + pomo.min + ' menit' : 'Belum ada sesi hari ini';
+    $('fStat').innerHTML = pomo.count ? '<b>' + pomo.count + ' sesi</b> selesai hari ini, total ' + (pomo.secs < 60 ? human(pomo.secs) : dur(pomo.secs).trim()) : 'Belum ada sesi hari ini';
     tickFocus();
   }
   $('fGo').addEventListener('click', function () { if (pomo.running) pauseFocus(); else startFocus(); });
@@ -1312,8 +1341,39 @@
   $('fReset').addEventListener('click', function () { pomo.phase = 'focus'; pomo.round = 1; pomo.running = false; pomo.left = 0; pomo.why = ''; savePomo(); renderFocus(); });
   $('fLen').addEventListener('click', function (ev) {
     var b = ev.target.closest('.chip'); if (!b) return;
-    if (Number(b.dataset.w) === pomo.work) return;
-    pomo.work = Number(b.dataset.w); pomo.rest = Number(b.dataset.r); pomo.running = false; pomo.left = 0; savePomo(); renderFocus();
+    if (b.dataset.own) { openTimer(); return; }
+    setLength(Number(b.dataset.w), Number(b.dataset.r));
+  });
+  function setLength(w, r) {
+    if (w === pomo.workS && r === pomo.restS) return;
+    pomo.workS = w; pomo.restS = r;
+    // Ganti durasi memulai sesi ini dari awal, supaya hitungannya tidak rancu
+    pomo.phase = 'focus'; pomo.running = false; pomo.left = 0; pomo.why = '';
+    savePomo(); renderFocus();
+  }
+  function openTimer() {
+    $('tWm').value = Math.floor(pomo.workS / 60); $('tWs').value = pomo.workS % 60;
+    $('tRm').value = Math.floor(pomo.restS / 60); $('tRs').value = pomo.restS % 60;
+    setText('timerMsg', pomo.running || pomo.left ? 'Mengganti waktu akan mengulang sesi yang sedang berjalan.' : '');
+    $('timer').classList.add('show');
+  }
+  $('timer').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-step]'); if (!b) return;
+    ev.preventDefault();
+    var el = $(b.dataset.step), max = Number(el.max), by = Number(b.dataset.by), v = Number(el.value) || 0;
+    if (max === 59) v = by > 0 ? (Math.floor(v / 5) * 5 + 5) % 60 : (Math.ceil(v / 5) * 5 + 55) % 60; // detik per 5
+    else v = Math.min(max, Math.max(0, v + by));
+    el.value = v;
+  });
+  $('fTime').addEventListener('click', openTimer); // tap angka timer untuk mengatur waktu
+  $('timerCancel').addEventListener('click', function () { $('timer').classList.remove('show'); });
+  $('timerForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var n = function (id) { return Math.floor(Number($(id).value) || 0); };
+    var w = n('tWm') * 60 + n('tWs'), r = n('tRm') * 60 + n('tRs');
+    if (w < 5) { setText('timerMsg', 'Waktu fokus paling singkat 5 detik.'); return; }
+    $('timer').classList.remove('show');
+    setLength(w, r);
   });
   $('fPick').addEventListener('click', function (ev) {
     var b = ev.target.closest('.pick'); if (!b) return;

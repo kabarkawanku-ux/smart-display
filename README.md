@@ -17,7 +17,7 @@ Aplikasi layar penuh untuk tablet Android di meja kerja. Sekali lirik, langsung 
 - **Daftar tugas** dari database Tasks di Notion. Tap dua kali untuk menandai selesai, dan statusnya langsung berubah di Notion.
 - **Adzan** saat masuk waktu sholat, dengan tombol Hentikan dan Bisukan, lalu hitung mundur iqamah. Bisa diatur per waktu sholat, dan file suaranya dipilih sendiri dari tablet.
 - **Pop up pengingat** sebelum dan saat agenda dimulai, 10 menit sebelum sholat, serta ringkasan tugas pukul 09.00 dan 15.00.
-- **Mode fokus (pomodoro):** tap jam. Pilih tugas, lalu mulai 25/5 atau 50/10 menit. Timer dijeda otomatis saat adzan.
+- **Mode fokus (pomodoro):** tap jam. Pilih tugas, lalu mulai 25/5, 50/10, atau waktu sendiri dalam menit dan detik. Timer dijeda otomatis saat adzan.
 - **Mode kalender:** tap tanggal. Agenda dan tugas sebulan dari Notion, jam, dan tombol untuk menambah agenda atau tugas.
 - **Teks harian:** selang-seling ayat Al-Qur'an dan quote dari Notion.
 - **Bisa di-install** sebagai aplikasi layar penuh, layar tetap menyala, dan tetap terbuka saat offline dengan menampilkan data terakhir.
