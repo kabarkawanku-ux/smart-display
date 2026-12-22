@@ -333,6 +333,14 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .try { display: inline-flex; align-items: center; gap: 9px; } .try svg { width: 12px; height: 14px; }
   .box2 .ver { margin-right: auto; align-self: center; font-size: 15px; color: var(--text-soft); }
+  .pill.fast { background: rgba(8, 12, 30, 0.34); color: var(--text); margin-right: 8px; }
+  .day.hol { color: #ffb3a3; } .day.today.hol { color: #a3210f; }
+  .cnote { font-size: 17px; line-height: 1.4; font-weight: 600; } .cnote .r { color: #ffb3a3; } .cnote .f { color: #a8e6c6; } .cnote span { display: block; }
+  #prep h3 { margin-bottom: 10px; }
+  #todayHead { cursor: pointer; }
+  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--panel-line); font-size: 18px; }
+  .prow > span { overflow-wrap: anywhere; line-height: 1.35; } .prow small { display: block; color: var(--alert); font-size: 14px; font-weight: 600; }
+  .box2 .cit { font-size: 18px; }
   .step { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 8px; margin-top: 6px; }
   .step button { font: 500 28px/1 var(--body); color: var(--text); background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 12px; min-height: 60px; cursor: pointer; }
   .step .fld { margin: 0; padding: 0 6px; text-align: center; font: 500 32px var(--display); font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
@@ -387,7 +395,7 @@
           <div class="date" id="date"></div>
           <div class="hijri" id="hijri"></div>
         </div>
-        <button class="pill" id="pill" hidden></button>
+        <button class="pill fast" id="fastPill" hidden></button><button class="pill" id="pill" hidden></button>
       </div>
       <div class="weather" id="weather"></div>
     </div>
@@ -406,7 +414,7 @@
   </section>
 
   <aside class="panel">
-    <h2>Hari ini <span class="count" id="listCount"></span></h2>
+    <h2 id="todayHead" role="button" tabindex="0" aria-label="Hari ini, buka persiapan besok">Hari ini <span class="count" id="listCount"></span></h2>
     <div class="list" id="list"><ul id="items"></ul></div>
     <div class="daily" id="daily" hidden></div>
   </aside>
@@ -442,12 +450,13 @@
     </div>
     <div class="dow"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
     <div class="grid" id="cGrid"></div>
-    <div class="legend"><span><span class="dots"><i></i></span>Agenda</span><span><span class="dots"><i class="t"></i></span>Tugas</span><span id="cMsg"></span></div>
+    <div class="legend"><span><span class="dots"><i></i></span>Agenda</span><span><span class="dots"><i class="t"></i></span>Tugas</span><span>Angka merah: libur</span><span id="cMsg"></span></div>
   </div>
   <aside class="panel">
     <div class="cclock" id="cClock"></div>
     <div class="cnext" id="cNext"></div>
     <div class="cday" id="cDay"></div>
+    <div class="cnote" id="cNote"></div>
     <div class="scroll" id="cItems"></div>
     <button class="btn main" id="cAdd" style="margin-top:1.5vh;flex:none">Tambah agenda atau tugas</button>
   </aside>
@@ -469,9 +478,16 @@
   <div class="set"><div>Suara adzan<small id="sFile"></small></div><div class="choice"><button class="chip" id="sPick">Pilih file</button><button class="chip try" id="sTest"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
   <div class="set"><div>Suara adzan Subuh<small id="sFile2"></small></div><div class="choice"><button class="chip" id="sPick2">Pilih file</button><button class="chip try" id="sTest2"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
   <div class="set"><div>Volume</div><input type="range" id="sVol" min="0" max="100" aria-label="Volume"></div>
+  <div class="set"><div>Volume Subuh<small>Berlaku juga untuk alarm sahur dan imsak.</small></div><input type="range" id="sVolS" min="0" max="100" aria-label="Volume Subuh"></div>
+  <div class="set"><div>Adzan Subuh mulai pelan<small>Mengeras perlahan selama 30 detik.</small></div><div class="choice" id="sFade"></div></div>
   <div class="set"><div>Hitung mundur iqamah</div><div class="choice" id="sIqamah"></div></div>
   <div class="set"><div>Ingatkan sebelum agenda<small>Berlaku juga untuk tugas yang punya jam.</small></div><div class="choice" id="sLead"></div></div>
   <div class="set"><div>Ringkasan tugas<small>Pop up pukul 09.00 dan 15.00 untuk tugas tanpa jam.</small></div><div class="choice" id="sRecap"></div></div>
+  <div class="set"><div>Persiapan besok<small>Agenda besok dan tugas yang belum selesai.</small></div><div class="choice" id="sPrep"></div></div>
+  <div class="set full"><div>Ingatkan puasa<small>Muncul malam sebelumnya, pukul 19.30.</small></div><div class="choice" id="sFast"></div></div>
+  <div class="set"><div>Hari ini saya puasa<small id="sTodayTxt"></small></div><div class="choice" id="sToday"></div></div>
+  <div class="set"><div>Alarm sahur<small>Sebelum imsak, hanya di hari kamu puasa.</small></div><div class="choice" id="sSahur"></div></div>
+  <div class="set"><div>Tanggal Hijriah<small id="sHijTxt"></small></div><div class="choice" id="sHij"></div></div>
   <div class="set"><div>Bunyi pop up dan timer</div><div class="choice" id="sChime"></div></div>
   <div class="foot"><span class="ver" id="sVer"></span><button class="btn" id="sUpd">Cek versi baru</button><button class="btn" id="sConn">Ubah koneksi</button><button class="btn main" id="sClose">Selesai</button></div>
   <input type="file" id="sInput" accept="audio/*" hidden>
@@ -486,6 +502,17 @@
   <div class="msg" id="timerMsg" role="status"></div>
   <div class="foot"><button class="btn" type="button" id="timerCancel">Batal</button><button class="btn main">Pakai waktu ini</button></div>
 </form></div>
+
+<div class="dlg" id="prep"><div class="box2">
+  <h2 id="bTitle"></h2>
+  <div class="cnote" id="bNote"></div>
+  <h3>Jadwal besok</h3>
+  <div id="bAgenda"></div>
+  <h3>Belum selesai hari ini</h3>
+  <div id="bTasks"></div>
+  <div class="msg" id="bMsg" role="status"></div>
+  <div class="foot"><button class="btn" id="bAll">Geser semua ke besok</button><button class="btn main" id="bClose">Tutup</button></div>
+</div></div>
 
 <div class="dlg" id="adder"><form class="box2" id="addForm" autocomplete="off">
   <h2>Tambah ke Notion</h2>
@@ -512,7 +539,7 @@
   var TZ = (function () {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'; } catch (e) { return 'Asia/Jakarta'; }
   })();
-  var VERSION = 13; // samakan dengan nomor di sw.js
+  var VERSION = 14; // samakan dengan nomor di sw.js
   var REFRESH_MS = 5 * 60 * 1000;
   var DONE_TTL = 30 * 60 * 1000; // item yang dicentang disembunyikan 30 menit sambil menunggu Notion
   var HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
@@ -697,8 +724,7 @@
     if (!d) return;
 
     if (d.prayer.ok) {
-      var h = d.prayer.data.hijri;
-      $('hijri').textContent = h.day + ' ' + HIJRI_MONTHS[h.month - 1] + ' ' + h.year + ' H';
+      renderHijri();
     }
     state.arcKey = null;
 
@@ -1020,7 +1046,8 @@
   function setText(id, t) { var el = $(id); if (el.textContent !== t) el.textContent = t; }
 
   var PRAYERS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
-  var opt = fetchStore('sd_opt', { mute: false, off: [], vol: 80, iqamah: 10, lead: 10, recap: true, chime: true });
+  var opt = fetchStore('sd_opt', { mute: false, off: [], vol: 80, iqamah: 10, lead: 10, recap: true, chime: true, fade: true, prep: 20, fast: ['sk', 'ab', 'as', 'rm'], sahur: 45, hij: 0 });
+  if (opt.volS === undefined) opt.volS = opt.vol;
   function saveOpt() { store('sd_opt', opt); }
 
   /* ---------- Pindah mode ---------- */
@@ -1054,7 +1081,8 @@
   document.addEventListener('click', audioCtx);
 
   // Lonceng sintetis: untuk pop up, timer, dan cadangan kalau file adzan belum dipilih
-  function bell(notes, gap) {
+  function bell(notes, gap, vol) {
+    if (vol === undefined) vol = opt.vol;
     var c = audioCtx();
     if (!c) return;
     notes.forEach(function (f, i) {
@@ -1063,7 +1091,7 @@
         var o = c.createOscillator(), g = c.createGain();
         o.frequency.value = f * h[0];
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.32 * h[1] * opt.vol / 100), t + 0.015);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.32 * h[1] * vol / 100), t + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
         o.connect(g); g.connect(c.destination);
         o.start(t); o.stop(t + 1.7);
@@ -1090,6 +1118,16 @@
   /* ---------- Adzan ---------- */
   var az = { on: false, name: '', audio: null, url: null, muted: false, run: 0, iqEnd: 0, bellT: null, started: 0, test: false };
 
+  function azVol() { return az.name === 'Subuh' ? opt.volS : opt.vol; }
+  function fadeIn(a, v) {
+    a.volume = v * 0.08;
+    var t = setInterval(function () {
+      if (az.audio !== a) { clearInterval(t); return; }
+      var k = Math.min(1, a.currentTime / 30);
+      a.volume = v * (0.08 + 0.92 * k * k);
+      if (k === 1) clearInterval(t);
+    }, 250);
+  }
   function stopSound() {
     az.run++;
     clearTimeout(az.bellT);
@@ -1102,7 +1140,7 @@
     az.on = true; az.name = name; az.muted = false; az.iqEnd = 0; az.started = Date.now(); az.test = !!test;
     var friday = !test && name === 'Dzuhur' && weekday(jkt().date) === 5;
     az.friday = friday;
-    setText('aK', test ? 'Mencoba suara adzan' : 'Waktunya sholat');
+    setText('aK', test ? 'Mencoba suara adzan' : name === 'Maghrib' && isFast(jkt().date) ? 'Waktunya berbuka puasa' : 'Waktunya sholat');
     setText('aN', friday ? 'Jumat' : test && name !== 'Subuh' ? 'Adzan' : name);
     setText('aT', time.replace(':', '.') + (state.data && state.data.location ? ', ' + state.data.location : ''));
     setText('aH', '');
@@ -1119,7 +1157,9 @@
         if (!f) { bellFallback('File adzan belum dipilih, jadi memakai bunyi lonceng. Pilih filenya di Pengaturan.'); return; }
         az.url = URL.createObjectURL(f.blob || f);
         var a = az.audio = new Audio(az.url);
-        a.volume = opt.vol / 100; a.muted = az.muted;
+        var v = azVol() / 100; a.muted = az.muted;
+        a.volume = v;
+        if (az.name === 'Subuh' && opt.fade) fadeIn(a, v);
         a.onended = soundDone;
         a.onerror = function () { if (run === az.run) { az.audio = null; bellFallback('File adzan tidak bisa diputar. Pilih file MP3 lain di Pengaturan.'); } };
         a.play().catch(function (e) {
@@ -1131,7 +1171,7 @@
   }
   function bellFallback(msg) {
     setText('aH', msg);
-    if (!az.muted && opt.vol > 0) bell([392, 523.3, 659.3, 523.3, 392], 0.9);
+    if (!az.muted && azVol() > 0) bell([392, 523.3, 659.3, 523.3, 392], 0.9, azVol());
     az.bellT = setTimeout(soundDone, 12000);
   }
   function soundDone() {
@@ -1180,14 +1220,22 @@
       $('pActs').appendChild(b);
     });
     $('pop').classList.add('show');
-    if (!popNow.quiet) chime();
+    clearInterval(ringT);
+    if (popNow.ring) ring(popNow.ring); else if (!popNow.quiet) chime();
     clearTimeout(popTimer);
     popTimer = setTimeout(closePop, popNow.ttl || 5 * 60000);
     popCount();
   }
+  // Alarm sahur diulang sampai pop up ditutup
+  var ringT = null;
+  function ring(times) {
+    var play = function () { if (opt.volS > 0) bell([523.3, 659.3, 784, 659.3], 0.35, opt.volS); };
+    play();
+    if (times > 1) ringT = setInterval(function () { if (--times < 1) { clearInterval(ringT); return; } play(); }, 6000);
+  }
   function popCount() { setText('pMore', pops.length ? pops.length + ' lagi' : ''); }
   function closePop() {
-    clearTimeout(popTimer);
+    clearTimeout(popTimer); clearInterval(ringT);
     $('pop').classList.remove('show');
     popNow = null;
     setTimeout(showPop, 500);
@@ -1209,8 +1257,9 @@
     p.data.times.forEach(function (t) {
       if (PRAYERS.indexOf(t.name) < 0) return;
       var d = now.sec - toSec(t.time), key = 'p|' + now.date + '|' + t.name;
-      if (d >= -600 && d < -540 && once(key + '|10')) {
-        pop({ when: '10 menit lagi', title: t.name + ' ' + t.time.replace(':', '.'), text: pomo.running ? 'Selesaikan dulu yang tanggung, lalu siap-siap wudhu.' : 'Siap-siap wudhu.', ttl: 60000 });
+      var fasting = isFast(now.date);
+      if (d >= -600 && d < -540 && !(fasting && t.name === 'Subuh') && once(key + '|10')) {
+        pop({ when: '10 menit lagi', title: t.name + ' ' + t.time.replace(':', '.'), text: fasting && t.name === 'Maghrib' ? 'Sebentar lagi berbuka. Siapkan minum dan takjil.' : pomo.running ? 'Selesaikan dulu yang tanggung, lalu siap-siap wudhu.' : 'Siap-siap wudhu.', ttl: 60000 });
       }
       if (d >= 0 && d < 120 && once(key)) {
         if (opt.mute || opt.off.indexOf(t.name) >= 0) pop({ when: 'Waktunya sholat', title: t.name + ' ' + t.time.replace(':', '.'), quiet: true });
@@ -1383,6 +1432,161 @@
     pomo.id = on ? b.dataset.id : ''; pomo.task = on ? b.textContent : ''; savePomo(); renderFocus();
   });
 
+  /* ---------- Hari libur (SKB 3 Menteri) ---------- */
+  // 2027: SKB No. 1205, 3, 2 Tahun 2026. Untuk tahun berikutnya, tambahkan daftarnya di sini. Awalan * = cuti bersama.
+  var HOLIDAYS = {
+    '2026-12-24': '*Natal', '2026-12-25': 'Hari Natal',
+    '2027-01-01': 'Tahun Baru 2027', '2027-01-05': "Isra Mi'raj", '2027-02-05': '*Imlek', '2027-02-06': 'Tahun Baru Imlek',
+    '2027-03-08': 'Hari Suci Nyepi', '2027-03-09': '*Idul Fitri', '2027-03-10': 'Idul Fitri', '2027-03-11': 'Idul Fitri',
+    '2027-03-12': '*Idul Fitri', '2027-03-15': '*Idul Fitri', '2027-03-25': '*Wafat Yesus Kristus', '2027-03-26': 'Wafat Yesus Kristus',
+    '2027-03-28': 'Paskah', '2027-05-01': 'Hari Buruh', '2027-05-06': 'Kenaikan Yesus Kristus', '2027-05-17': 'Idul Adha',
+    '2027-05-18': '*Idul Adha', '2027-05-19': '*Waisak', '2027-05-20': 'Hari Raya Waisak', '2027-06-01': 'Hari Lahir Pancasila',
+    '2027-06-06': 'Tahun Baru Islam', '2027-08-15': 'Maulid Nabi', '2027-08-17': 'Hari Kemerdekaan', '2027-12-24': '*Natal',
+    '2027-12-25': 'Hari Natal', '2027-12-26': "Isra Mi'raj"
+  };
+  function holText(h) { return h[0] === '*' ? 'cuti bersama ' + h.slice(1) : 'libur nasional, ' + h; }
+
+  /* ---------- Hijriah & puasa ---------- */
+  // Awal bulan menurut Kalender Hijriah Indonesia (Kemenag), mulai 1 Jumadil Akhir 1448. Setelah daftar habis, dipakai Umm al-Qura.
+  var HSTART = ['2026-11-11', '2026-12-10', '2027-01-09', '2027-02-08', '2027-03-10', '2027-04-08', '2027-05-08', '2027-06-06',
+    '2027-07-06', '2027-08-04', '2027-09-02', '2027-10-02', '2027-10-31', '2027-11-30', '2027-12-29'];
+  function hijri(date) {
+    var d = addDays(date, opt.hij), i = HSTART.length - 1;
+    if (d >= HSTART[0] && d < addDays(HSTART[i], 29)) {
+      while (d < HSTART[i]) i--;
+      var n = 5 + i; // indeks bulan dari Muharram 1448
+      return { d: Math.round((utc(d) - utc(HSTART[i])) / 86400000) + 1, m: n % 12 + 1, y: 1448 + Math.floor(n / 12) };
+    }
+    var o = {};
+    new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })
+      .formatToParts(utc(d)).forEach(function (p) { o[p.type] = parseInt(p.value, 10); });
+    return { d: o.day, m: o.month, y: o.year };
+  }
+  function hijText(date) { var h = hijri(date); return h.d + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + h.y + ' H'; }
+  function renderHijri() {
+    var d = jkt().date, h = HOLIDAYS[d];
+    setText('hijri', hijText(d) + (h ? ', ' + holText(h) : ''));
+  }
+
+  function fastName(date) {
+    var h = hijri(date), w = weekday(date), on = function (k) { return opt.fast.indexOf(k) >= 0; };
+    if ((h.m === 10 && h.d === 1) || (h.m === 12 && h.d >= 10 && h.d <= 13)) return ''; // hari yang dilarang berpuasa
+    if (h.m === 9) return on('rm') ? 'puasa Ramadhan' : '';
+    var n = [];
+    if (on('as') && h.m === 12 && h.d === 9) n.push('Arafah');
+    if (on('as') && h.m === 1 && (h.d === 9 || h.d === 10)) n.push(h.d === 9 ? "Tasu'a" : 'Asyura');
+    if (on('ab') && h.d >= 13 && h.d <= 15) n.push('Ayyamul Bidh');
+    if (on('sk') && (w === 1 || w === 4)) n.push(w === 1 ? 'Senin' : 'Kamis');
+    return n.length ? 'puasa ' + n.join(' dan ') : '';
+  }
+  var fasts = fetchStore('sd_fast', {});
+  function setFast(date, v) {
+    fasts[date] = v;
+    Object.keys(fasts).forEach(function (k) { if (k < addDays(jkt().date, -3)) delete fasts[k]; });
+    store('sd_fast', fasts);
+  }
+  function isFast(date) { return fasts[date] !== undefined ? fasts[date] : fastName(date) === 'puasa Ramadhan'; }
+  function hms(sec) { return pad(Math.floor(sec / 3600)) + '.' + pad(Math.floor(sec % 3600 / 60)); }
+  function dayNote(date) {
+    var h = HOLIDAYS[date], f = fastName(date), t = '';
+    if (h) t += '<span class="r">' + esc(holText(h).replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>';
+    if (f) t += '<span class="f">' + esc(f.replace(/^./, 'P')) + '</span>';
+    return t;
+  }
+
+  function tickFast(now) {
+    var p = prayerSecs(), on = p && isFast(now.date) && now.sec < p.Maghrib;
+    $('fastPill').hidden = !on;
+    if (!on) return;
+    var imsak = p.Subuh - 600, d = now.sec - imsak, key = 'f|' + now.date + '|'; // imsak = 10 menit sebelum Subuh
+    setText('fastPill', d < 0 ? 'Imsak ' + hms(imsak) + ', ' + dur(-d).trim() + ' lagi' : 'Puasa, buka ' + dur(p.Maghrib - now.sec).trim() + ' lagi');
+    var w = d + opt.sahur * 60;
+    if (opt.sahur && w >= 0 && w < 120 && once(key + 'sahur')) pop({ when: 'Waktunya sahur', title: 'Imsak ' + hms(imsak), text: opt.sahur + ' menit lagi. Subuh ' + hms(p.Subuh) + '.', ring: 15 });
+    if (d >= -600 && d < -540 && once(key + '10')) pop({ when: '10 menit lagi', title: 'Imsak ' + hms(imsak), text: 'Habiskan makan dan minum.', ring: 1, ttl: 120000 });
+    if (d >= 0 && d < 120 && once(key + 'imsak')) pop({ when: 'Sekarang', title: 'Imsak', text: 'Subuh pukul ' + hms(p.Subuh) + '.', ring: 2, ttl: 120000 });
+  }
+  $('fastPill').addEventListener('click', function () {
+    var d = jkt().date, p = prayerSecs();
+    pop({ when: 'Hari ini', title: (fastName(d) || 'puasa').replace(/^./, 'P'), text: p ? 'Imsak ' + hms(p.Subuh - 600) + ', buka ' + hms(p.Maghrib) : '', quiet: true, ttl: 60000,
+      acts: [{ label: 'Tutup' }, { label: 'Batalkan puasa hari ini', run: function () { setFast(d, false); tick(); } }], own: true });
+  });
+
+  function checkEvening(now) {
+    var m = now.h * 60 + now.m, tm = addDays(now.date, 1), f = fastName(tm), p = prayerSecs();
+    if (f && m >= 1170 && m < 1320 && fasts[tm] === undefined && once('e|' + tm)) {
+      var ram = f === 'puasa Ramadhan';
+      if (!ram || hijri(tm).d === 1) pop({
+        when: 'Besok', title: f.replace(/^./, 'P'), own: true, ttl: 30 * 60000,
+        text: (ram ? 'Awal Ramadhan menunggu sidang isbat. ' : '') + (p ? 'Imsak sekitar ' + hms(p.Subuh - 600) + ', buka ' + hms(p.Maghrib) + '.' : '') + (opt.sahur ? ' Kalau kamu puasa, alarm sahur berbunyi ' + opt.sahur + ' menit sebelum imsak.' : ''),
+        acts: [{ label: 'Ya, saya puasa', run: function () { setFast(tm, true); } }, { label: 'Tidak', run: function () { setFast(tm, false); } }]
+      });
+    }
+    if (opt.prep && now.h >= opt.prep && now.h < opt.prep + 2 && once('b|' + now.date)) {
+      loadTomorrow().then(function () {
+        var a = tomorrowItems().length, t = openTasks().length;
+        if (a || t || HOLIDAYS[tm]) pop({
+          when: 'Persiapan besok', title: (a ? a + ' jadwal besok' : 'Besok belum ada jadwal') + (t ? ', ' + t + ' tugas tersisa' : ''),
+          text: HOLIDAYS[tm] ? 'Besok ' + holText(HOLIDAYS[tm]) + '.' : '', acts: [{ label: t ? 'Rapikan' : 'Lihat', run: openPrep }], ttl: 30 * 60000
+        });
+      });
+    }
+  }
+
+  /* ---------- Persiapan besok ---------- */
+  function openTasks() { return state.data && state.data.todos.ok ? state.data.todos.data.filter(function (t) { return !isDone(t.id); }) : []; }
+  function loadTomorrow() {
+    var m = addDays(jkt().date, 1).slice(0, 7);
+    return api('calendar', { month: m, tz: TZ }).then(function (r) { cal.cache[m] = r; return true; }, function () { return false; });
+  }
+  function tomorrowItems() {
+    var tm = addDays(jkt().date, 1);
+    return (byDay(tm.slice(0, 7))[tm] || []).filter(function (q) { return !q.x.done && !isDone(q.x.id); }).sort(byTime);
+  }
+  function openPrep() { setText('bMsg', ''); renderPrep(true); $('prep').classList.add('show'); loadTomorrow().then(function (ok) { renderPrep(false); if (!ok) setText('bMsg', 'Jadwal besok gagal dimuat. Cek internet.'); }); }
+  function renderPrep(loading) {
+    var tm = addDays(jkt().date, 1), its = tomorrowItems(), ts = openTasks();
+    setText('bTitle', 'Besok, ' + idDate(tm, { weekday: 'long', day: 'numeric', month: 'long' }));
+    $('bNote').innerHTML = dayNote(tm);
+    $('bAgenda').innerHTML = its.map(itemRow).join('') || '<div class="empty">' + (loading ? 'Memuat dari Notion...' : 'Belum ada jadwal.') + '</div>';
+    $('bTasks').innerHTML = ts.map(function (t) {
+      return '<div class="prow" data-id="' + esc(t.id) + '"><span>' + esc(t.title) + (t.overdue ? '<small>Lewat tenggat</small>' : '') + '</span><button class="chip" data-do="move">Ke besok</button><button class="chip" data-do="done">Selesai</button></div>';
+    }).join('') || '<div class="empty">Semua tugas hari ini sudah beres.</div>';
+    $('bAll').hidden = ts.length < 2;
+  }
+  function moveTask(id) {
+    var t = openTasks().filter(function (x) { return x.id === id; })[0], tm = addDays(jkt().date, 1);
+    if (!t) return Promise.resolve();
+    return api('move', { id: id, date: tm, start: t.date, tz: TZ }).then(function () {
+      state.data.todos.data = state.data.todos.data.filter(function (x) { return x.id !== id; });
+      store('sd_last', { data: state.data, at: state.lastOk });
+      if (pomo.id === id && !pomo.running) { pomo.id = ''; pomo.task = ''; savePomo(); }
+      // Kalender ikut diperbarui tanpa menunggu Notion
+      var hm = t.date && t.date.length > 10 ? fmtTime(t.date).replace('.', ':') : '';
+      Object.keys(cal.cache).forEach(function (m) { cal.cache[m].tasks = cal.cache[m].tasks.filter(function (x) { return x.id !== id; }); });
+      if (cal.cache[tm.slice(0, 7)]) cal.cache[tm.slice(0, 7)].tasks.push({ id: id, title: t.title, start: hm ? new Date(tm + 'T' + hm + ':00').toISOString() : tm, done: false });
+      renderPrep(false); renderList();
+    });
+  }
+  function moveFail(e) { setText('bMsg', e.message === 'Aksi tidak dikenal' ? 'Code.gs di Apps Script belum versi baru.' : 'Gagal menggeser (' + e.message + '). Coba lagi.'); renderPrep(false); }
+  $('bTasks').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-do]'); if (!b) return;
+    var id = b.closest('.prow').dataset.id;
+    setText('bMsg', '');
+    if (b.dataset.do === 'done') { finish(id, 'task'); renderPrep(false); return; }
+    b.disabled = true; b.textContent = 'Menggeser...';
+    moveTask(id).catch(moveFail);
+  });
+  $('bAll').addEventListener('click', function () {
+    var ids = openTasks().map(function (t) { return t.id; }), n = 0;
+    $('bAll').disabled = true;
+    ids.reduce(function (p, id) {
+      return p.then(function () { setText('bMsg', 'Menggeser ' + (++n) + ' dari ' + ids.length + '...'); return moveTask(id); });
+    }, Promise.resolve()).then(function () { setText('bMsg', ''); }, moveFail).then(function () { $('bAll').disabled = false; });
+  });
+  $('bClose').addEventListener('click', function () { $('prep').classList.remove('show'); });
+  $('todayHead').addEventListener('click', openPrep);
+  $('todayHead').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openPrep(); } });
+
   /* ---------- Kalender ---------- */
   var cal = { month: '', sel: '', cache: {}, msg: '' };
   function utc(d) { return new Date(d + 'T00:00:00Z'); }
@@ -1391,8 +1595,8 @@
   function idDate(d, o) { return utc(d).toLocaleDateString('id-ID', Object.assign({ timeZone: 'UTC' }, o)); }
   function dayOf(iso) { return iso.length <= 10 ? iso : jkt(new Date(iso)).date; }
 
-  function byDay() {
-    var m = cal.cache[cal.month], o = {};
+  function byDay(month) {
+    var m = cal.cache[month || cal.month], o = {};
     if (!m) return o;
     function put(d, x) { (o[d] = o[d] || []).push(x); }
     m.events.forEach(function (e) {
@@ -1403,6 +1607,14 @@
     m.tasks.forEach(function (t) { if (t.start) put(dayOf(t.start), { k: 'task', x: t }); });
     return o;
   }
+  function byTime(a, b) {
+    function r(q) { return q.x.start.length > 10 ? '1' + new Date(q.x.start).toISOString() : q.k === 'task' ? '2' : '0'; }
+    return r(a) < r(b) ? -1 : 1;
+  }
+  function itemRow(q) {
+    var timed = q.x.start.length > 10;
+    return '<div class="cit' + (q.x.done || isDone(q.x.id) ? ' done' : '') + '"><span>' + (timed ? fmtTime(q.x.start) : q.k === 'task' ? 'Tugas' : 'Seharian') + '</span><span>' + esc(q.x.title) + '</span></div>';
+  }
   function renderCal() {
     var first = cal.month + '-01', map = byDay(), now = jkt().date, h = '';
     setText('cTitle', idDate(first, { month: 'long', year: 'numeric' }));
@@ -1411,20 +1623,15 @@
     for (var d = start, i = 0; i < 42 && (d <= last || i % 7); i++, d = addDays(d, 1)) {
       var its = (map[d] || []).filter(function (q) { return !q.x.done && !isDone(q.x.id); });
       var ev = its.some(function (q) { return q.k === 'event'; }), ta = its.some(function (q) { return q.k === 'task'; });
-      h += '<button class="day' + (d.slice(0, 7) !== cal.month ? ' out' : '') + (weekday(d) === 0 ? ' sun' : '') + (d === now ? ' today' : '') + (d === cal.sel ? ' sel' : '') + '" data-d="' + d + '">'
+      h += '<button class="day' + (d.slice(0, 7) !== cal.month ? ' out' : '') + (weekday(d) === 0 ? ' sun' : '') + (HOLIDAYS[d] ? ' hol' : '') + (d === now ? ' today' : '') + (d === cal.sel ? ' sel' : '') + '" data-d="' + d + '">'
         + Number(d.slice(8)) + '<span class="dots">' + (ev ? '<i></i>' : '') + (ta ? '<i class="t"></i>' : '') + '</span></button>';
     }
     $('cGrid').innerHTML = h;
     setText('cMsg', cal.msg);
     setText('cDay', idDate(cal.sel, { weekday: 'long', day: 'numeric', month: 'long' }));
-    var list = (map[cal.sel] || []).slice().sort(function (a, b) {
-      function r(q) { return q.x.start.length > 10 ? '1' + new Date(q.x.start).toISOString() : q.k === 'task' ? '2' : '0'; }
-      return r(a) < r(b) ? -1 : 1;
-    });
-    $('cItems').innerHTML = list.map(function (q) {
-      var timed = q.x.start.length > 10;
-      return '<div class="cit' + (q.x.done || isDone(q.x.id) ? ' done' : '') + '"><span>' + (timed ? fmtTime(q.x.start) : q.k === 'task' ? 'Tugas' : 'Seharian') + '</span><span>' + esc(q.x.title) + '</span></div>';
-    }).join('') || '<div class="empty">' + (cal.cache[cal.month] ? 'Kosong.' : 'Memuat dari Notion...') + '</div>';
+    $('cNote').innerHTML = dayNote(cal.sel);
+    var list = (map[cal.sel] || []).slice().sort(byTime);
+    $('cItems').innerHTML = list.map(itemRow).join('') || '<div class="empty">' + (cal.cache[cal.month] ? 'Kosong.' : 'Memuat dari Notion...') + '</div>';
   }
   function loadMonth(force) {
     var m = cal.month;
@@ -1448,8 +1655,10 @@
   // Tambah agenda / tugas
   var addKind = 'event';
   function kinds() { $('addKind').innerHTML = [['event', 'Agenda'], ['task', 'Tugas']].map(function (k) { return '<button type="button" class="chip' + (k[0] === addKind ? ' on' : '') + '" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join(''); }
-  $('cAdd').addEventListener('click', function () { kinds(); $('addTitle').value = ''; $('addTime').value = ''; $('addDate').value = cal.sel; setText('addMsg', ''); $('adder').classList.add('show'); $('addTitle').focus(); });
+  $('cAdd').addEventListener('click', function () { kinds(); $('addTitle').value = ''; $('addTime').value = ''; $('addDate').value = cal.sel; addHint(); $('adder').classList.add('show'); $('addTitle').focus(); });
   $('addKind').addEventListener('click', function (ev) { var b = ev.target.closest('.chip'); if (b) { addKind = b.dataset.v; kinds(); } });
+  function addHint() { var h = HOLIDAYS[$('addDate').value]; setText('addMsg', h ? 'Tanggal ini ' + holText(h) + '.' : ''); }
+  $('addDate').addEventListener('change', addHint);
   $('addCancel').addEventListener('click', function () { $('adder').classList.remove('show'); });
   $('addForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -1486,8 +1695,20 @@
     pickOne('sIqamah', 'iqamah', [[0, 'Mati'], [5, '5 menit'], [10, '10 menit'], [15, '15 menit']]);
     pickOne('sLead', 'lead', [[0, 'Mati'], [5, '5 menit'], [10, '10 menit'], [30, '30 menit']]);
     pickOne('sRecap', 'recap', [[true, 'Nyala'], [false, 'Mati']]);
+    pickOne('sFade', 'fade', [[true, 'Nyala'], [false, 'Mati']]);
+    pickOne('sPrep', 'prep', [[0, 'Mati'], [19, '19.00'], [20, '20.00'], [21, '21.00']]);
+    chips('sFast', [['sk', 'Senin Kamis'], ['ab', 'Ayyamul Bidh'], ['as', 'Arafah dan Asyura'], ['rm', 'Ramadhan']], function (k) { return opt.fast.indexOf(k) >= 0; }, function (k) {
+      opt.fast = opt.fast.indexOf(k) < 0 ? opt.fast.concat(k) : opt.fast.filter(function (x) { return x !== k; });
+    });
+    pickOne('sSahur', 'sahur', [[0, 'Mati'], [30, '30 menit'], [45, '45 menit'], [60, '60 menit']]);
+    var td = jkt().date;
+    chips('sToday', [[true, 'Ya'], [false, 'Tidak']], function (v) { return isFast(td) === v; }, function (v) { setFast(td, v); });
+    setText('sTodayTxt', fastName(td) ? 'Hari ini ' + fastName(td) + '.' : '');
+    pickOne('sHij', 'hij', [[-1, 'Mundur 1'], [0, 'Kemenag'], [1, 'Maju 1']]);
+    setText('sHijTxt', 'Sekarang ' + hijText(td) + '. Geser kalau berbeda dengan yang kamu ikuti.');
+    renderHijri();
     pickOne('sChime', 'chime', [[true, 'Nyala'], [false, 'Mati']]);
-    $('sVol').value = opt.vol;
+    $('sVol').value = opt.vol; $('sVolS').value = opt.volS;
     getAudio('adzan').then(function (f) { setText('sFile', f ? 'Memakai ' + f.name : 'Belum ada file, sementara memakai bunyi lonceng.'); });
     getAudio('subuh').then(function (f) { setText('sFile2', f ? 'Memakai ' + f.name : 'Kalau kosong, memakai file adzan di atas.'); });
   }
@@ -1509,6 +1730,8 @@
   $('sClose').addEventListener('click', function () { $('settings').classList.remove('show'); });
   $('sConn').addEventListener('click', function () { $('settings').classList.remove('show'); openSetup(); });
   $('sVol').addEventListener('input', function () { opt.vol = Number(this.value); saveOpt(); });
+  $('sVolS').addEventListener('input', function () { opt.volS = Number(this.value); saveOpt(); });
+  $('sVolS').addEventListener('change', function () { if (opt.volS > 0) bell([659.3, 880], 0.28, opt.volS); });
   $('sVol').addEventListener('change', function () { if (opt.vol > 0) bell([659.3, 880]); });
   function tryAdzan(name) { $('settings').classList.remove('show'); var n = jkt(); startAdzan(name, pad(n.h) + ':' + pad(n.m), true); }
   $('sTest').addEventListener('click', function () { tryAdzan('Dzuhur'); });
@@ -1535,7 +1758,8 @@
     setText('cNext', $('next').textContent);
     if (!cfg) return;
     checkPrayer(now);
-    if (now.s % 5 === 0) checkItems(now);
+    tickFast(now);
+    if (now.s % 5 === 0) { checkItems(now); checkEvening(now); }
     tickAdzan();
     tickFocus();
     // Kalender kembali sendiri ke layar utama setelah 3 menit tidak disentuh

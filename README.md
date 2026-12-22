@@ -19,6 +19,9 @@ Aplikasi layar penuh untuk tablet Android di meja kerja. Sekali lirik, langsung 
 - **Pop up pengingat** sebelum dan saat agenda dimulai, 10 menit sebelum sholat, serta ringkasan tugas pukul 09.00 dan 15.00.
 - **Mode fokus (pomodoro):** tap jam. Pilih tugas, lalu mulai 25/5, 50/10, atau waktu sendiri dalam menit dan detik. Timer dijeda otomatis saat adzan.
 - **Mode kalender:** tap tanggal. Agenda dan tugas sebulan dari Notion, jam, dan tombol untuk menambah agenda atau tugas.
+- **Tanggal merah dan cuti bersama** 2027 dari SKB 3 Menteri, ditandai di kalender dan layar utama.
+- **Puasa:** pengingat malam sebelumnya, alarm sahur, hitung mundur imsak dan buka. Tanggal Hijriah mengikuti kalender Kemenag dan bisa digeser satu hari.
+- **Persiapan besok:** pop up malam berisi jadwal besok dan tugas tersisa, yang bisa digeser ke besok dengan satu tap.
 - **Teks harian:** selang-seling ayat Al-Qur'an dan quote dari Notion.
 - **Bisa di-install** sebagai aplikasi layar penuh, layar tetap menyala, dan tetap terbuka saat offline dengan menampilkan data terakhir.
 
@@ -92,6 +95,8 @@ Repo ini hanya berisi **tampilan** aplikasi. Kode server (Google Apps Script) di
 | Tandai tugas selesai | Tap tugas sekali, lalu tap lagi dalam 3 detik |
 | Mode fokus | Tap jam |
 | Kalender | Tap hari dan tanggal |
+| Persiapan besok | Tap judul "Hari ini" |
+| Batalkan puasa hari ini | Tap hitungan mundur puasa di bawah tanggal |
 | Pengaturan | Tap ikon di kanan hitungan mundur sholat, atau tahan jam 1,5 detik |
 | Pilih suara adzan | Pengaturan, lalu Pilih file. Tanpa file, yang berbunyi lonceng |
 | Matikan semua suara adzan | Tap ikon speaker |
@@ -105,6 +110,7 @@ Data diperbarui otomatis setiap 5 menit, setiap kali aplikasi dibuka, dan saat i
 
 - **Tampilan:** upload ulang file yang berubah ke repo ini. Tablet memakai versi baru saat aplikasi dibuka berikutnya.
 - **Server:** setelah mengubah `Code.gs`, pilih **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. URL tetap sama.
+- **Daftar libur tahun baru:** tambahkan ke `HOLIDAYS` di `index.html` setelah SKB terbit, begitu juga awal bulan Hijriah di `HSTART`. Naikkan nomor versi di `index.html` dan `sw.js`.
 - **Kunci bocor:** jalankan `generateAppKey` lagi. Kunci lama langsung tidak berlaku, lalu masukkan kunci baru di tablet.
 
 ## Kalau ada masalah
@@ -124,7 +130,8 @@ Data diperbarui otomatis setiap 5 menit, setiap kali aplikasi dibuka, dan saat i
 ## Sumber data dan kredit
 
 - Cuaca: [Open-Meteo](https://open-meteo.com)
-- Jadwal sholat dan tanggal Hijriah: [Aladhan API](https://aladhan.com/prayer-times-api), metode Kementerian Agama RI
+- Jadwal sholat: [Aladhan API](https://aladhan.com/prayer-times-api), metode Kementerian Agama RI
+- Hari libur: SKB 3 Menteri. Awal bulan Hijriah: Kalender Hijriah Indonesia, Kemenag RI
 - Ayat dan terjemahan: [api.quran.gading.dev](https://github.com/gadingnst/quran-api), terjemahan bersumber dari quran.kemenag.go.id
 - Agenda, tugas, dan quote: [Notion API](https://developers.notion.com)
 - Nama tempat dari koordinat: layanan Maps bawaan Google Apps Script
