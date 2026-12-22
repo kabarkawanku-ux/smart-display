@@ -103,6 +103,8 @@
   .weather svg { width: clamp(40px, 7vh, 64px); height: auto; flex: none; }
   .weather .temp { font-family: var(--display); font-size: clamp(34px, 7vh, 60px); font-weight: 400; line-height: 1; font-variation-settings: 'opsz' 96; }
   .weather .desc { font-size: 15px; color: var(--text-soft); line-height: 1.45; margin-top: 2px; }
+  .weather .place { display: inline-flex; align-items: center; gap: 5px; color: var(--text); font-weight: 600; }
+  .weather .place svg { width: 9px; height: 12px; opacity: 0.8; }
 
   .clock {
     font-family: var(--display);
@@ -281,7 +283,7 @@
 <div class="setup" id="setup">
   <form id="setupForm" autocomplete="off">
     <h1>Hubungkan Smart Display</h1>
-    <p>Tempel Web app URL dari Apps Script dan APP_KEY dari Execution log. Keduanya hanya disimpan di tablet ini. Untuk membuka layar ini lagi, tahan jam selama 3 detik.</p>
+    <p>Tempel Web app URL dari Apps Script dan APP_KEY dari Execution log. Keduanya hanya disimpan di tablet ini. Setelah disimpan, tablet akan meminta izin lokasi supaya cuaca dan jadwal sholat mengikuti tempatmu. Untuk membuka layar ini lagi, tahan jam selama 3 detik.</p>
     <label>Web app URL (berakhiran /exec)<input id="cfgApi" type="url" required placeholder="https://script.google.com/macros/s/.../exec"></label>
     <label>APP_KEY<input id="cfgKey" type="text" required spellcheck="false"></label>
     <div class="msg" id="setupMsg" role="status"></div>
@@ -290,7 +292,10 @@
 </div>
 
 <script>
-  var TZ = 'Asia/Jakarta';
+  // Zona waktu mengikuti tablet (otomatis berubah WIB/WITA/WIT saat bepergian)
+  var TZ = (function () {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'; } catch (e) { return 'Asia/Jakarta'; }
+  })();
   var REFRESH_MS = 5 * 60 * 1000;
   var DONE_TTL = 30 * 60 * 1000; // item yang dicentang disembunyikan 30 menit sambil menunggu Notion
   var HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
@@ -482,7 +487,8 @@
     document.documentElement.dataset.weather = d.weather.ok ? weatherMood(d.weather.data.code) : 'clear';
     if (d.weather.ok) {
       var w = d.weather.data, info = weatherInfo(w.code, w.isDay);
-      $('weather').innerHTML = '<div><div class="temp">' + w.temp + '°</div><div class="desc">' + esc(info.label) + '<br>Hujan ' + w.rainChance + '%, ' + w.min + '–' + w.max + '°</div></div>' + info.icon;
+      $('weather').innerHTML = '<div><div class="temp">' + w.temp + '°</div><div class="desc">' + esc(info.label) + '<br>Hujan ' + w.rainChance + '%, ' + w.min + '–' + w.max + '°'
+        + (d.location ? '<br><span class="place">' + PIN + esc(d.location) + '</span>' : '') + '</div></div>' + info.icon;
     } else {
       $('weather').innerHTML = '<div class="err">Cuaca gagal dimuat</div>';
     }
@@ -504,6 +510,7 @@
       + (x.source ? '<div class="src">' + esc(x.source) + '</div>' : '');
   }
 
+  var PIN = '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 6-10a6 6 0 0 0-6-6zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4z" fill="currentColor"/></svg>';
   var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#2a1a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------- Daftar gabungan agenda + tugas ---------- */
@@ -592,7 +599,8 @@
   function renderStatus() {
     var el = $('status');
     var t = state.lastOk ? new Date(state.lastOk).toLocaleTimeString('id-ID', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '-';
-    el.textContent = state.offline ? 'Offline, menampilkan data pukul ' + t : 'Diperbarui ' + t;
+    el.textContent = (state.offline ? 'Offline, menampilkan data pukul ' + t : 'Diperbarui ' + t)
+      + (geo.denied && !geo.pos ? '. Izin lokasi belum diberikan, memakai lokasi default' : '');
     el.classList.toggle('offline', state.offline);
   }
 
@@ -680,9 +688,34 @@
       });
   }
 
+  /* ---------- Lokasi dari GPS tablet ---------- */
+  var geo = { pos: loadPos(), denied: false };
+  function loadPos() { try { return JSON.parse(localStorage.getItem('sd_pos') || 'null'); } catch (e) { return null; } }
+
+  // Koordinat dibulatkan ke ~1 km di tablet, jadi lokasi persis tidak pernah dikirim ke mana pun
+  function locate() {
+    return new Promise(function (resolve) {
+      if (!('geolocation' in navigator)) { resolve(geo.pos); return; }
+      navigator.geolocation.getCurrentPosition(function (p) {
+        geo.denied = false;
+        geo.pos = { lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 };
+        try { localStorage.setItem('sd_pos', JSON.stringify(geo.pos)); } catch (e) {}
+        resolve(geo.pos);
+      }, function (err) {
+        if (err && err.code === 1) geo.denied = true;
+        resolve(geo.pos); // pakai lokasi terakhir yang diketahui
+      }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 });
+    });
+  }
+  function locParams(pos) {
+    var o = { tz: TZ };
+    if (pos) { o.lat = pos.lat; o.lon = pos.lon; }
+    return o;
+  }
+
   function load() {
     if (!cfg) return;
-    api('data')
+    locate().then(function (pos) { return api('data', locParams(pos)); })
       .then(function (data) {
         state.data = data;
         state.lastOk = Date.now();
@@ -715,7 +748,7 @@
     $('setupMsg').textContent = 'Mengecek koneksi...';
     var prev = cfg;
     cfg = next;
-    api('data').then(function (data) {
+    locate().then(function (pos) { return api('data', locParams(pos)); }).then(function (data) {
       try { localStorage.setItem('sd_cfg', JSON.stringify(cfg)); } catch (e) {}
       $('setup').classList.remove('show');
       state.data = data; state.lastOk = Date.now(); state.offline = false;
