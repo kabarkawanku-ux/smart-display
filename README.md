@@ -119,7 +119,7 @@ Data diperbarui otomatis setiap 5 menit, setiap kali aplikasi dibuka, dan saat i
 | Gagal menambah agenda atau tugas | **Insert content** belum dinyalakan di connection Notion |
 | "Gagal terhubung" | Akses deploy belum diset ke **Anyone**, atau URL bukan yang berakhiran `/exec` |
 | Agenda atau tugas error 404 | Connection Notion belum diberi akses ke halaman induk database |
-| Tampilan tidak berubah setelah update | Tutup dan buka lagi aplikasinya, atau hapus cache aplikasi di Settings Android |
+| Tampilan tidak berubah setelah update | Buka Pengaturan, lalu tap **Cek versi baru**. Pastikan `index.html` dan `sw.js` di-upload bersamaan |
 
 ## Sumber data dan kredit
 

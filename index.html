@@ -332,6 +332,7 @@
   .box2 label { display: block; font-size: 15px; font-weight: 600; color: var(--text-soft); margin-top: 14px; }
   .box2 .fld { width: 100%; margin-top: 6px; padding: 13px 14px; font: 500 18px var(--body); color: var(--text); background: rgba(0, 0, 0, 0.28); border: 1px solid var(--panel-line); border-radius: 12px; color-scheme: dark; user-select: text; -webkit-user-select: text; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box2 .ver { margin-right: auto; align-self: center; font-size: 15px; color: var(--text-soft); }
   .step { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 8px; margin-top: 6px; }
   .step button { font: 500 28px/1 var(--body); color: var(--text); background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 12px; min-height: 60px; cursor: pointer; }
   .step .fld { margin: 0; padding: 0 6px; text-align: center; font: 500 32px var(--display); font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
@@ -472,7 +473,7 @@
   <div class="set"><div>Ingatkan sebelum agenda<small>Berlaku juga untuk tugas yang punya jam.</small></div><div class="choice" id="sLead"></div></div>
   <div class="set"><div>Ringkasan tugas<small>Pop up pukul 09.00 dan 15.00 untuk tugas tanpa jam.</small></div><div class="choice" id="sRecap"></div></div>
   <div class="set"><div>Bunyi pop up dan timer</div><div class="choice" id="sChime"></div></div>
-  <div class="foot"><button class="btn" id="sConn">Ubah koneksi</button><button class="btn main" id="sClose">Selesai</button></div>
+  <div class="foot"><span class="ver" id="sVer"></span><button class="btn" id="sUpd">Cek versi baru</button><button class="btn" id="sConn">Ubah koneksi</button><button class="btn main" id="sClose">Selesai</button></div>
   <input type="file" id="sInput" accept="audio/*" hidden>
 </div></div>
 
@@ -511,6 +512,7 @@
   var TZ = (function () {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'; } catch (e) { return 'Asia/Jakarta'; }
   })();
+  var VERSION = 12; // samakan dengan nomor di sw.js
   var REFRESH_MS = 5 * 60 * 1000;
   var DONE_TTL = 30 * 60 * 1000; // item yang dicentang disembunyikan 30 menit sambil menunggu Notion
   var HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
@@ -1489,7 +1491,20 @@
     getAudio('adzan').then(function (f) { setText('sFile', f ? 'Memakai ' + f.name : 'Belum ada file, sementara memakai bunyi lonceng.'); });
     getAudio('subuh').then(function (f) { setText('sFile2', f ? 'Memakai ' + f.name : 'Kalau kosong, memakai file adzan di atas.'); });
   }
-  function openSettings() { renderSettings(); $('settings').classList.add('show'); }
+  $('sUpd').addEventListener('click', function () {
+    setText('sVer', 'Mengecek...');
+    fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /smart-display-v(\d+)/.exec(t), v = m ? Number(m[1]) : 0;
+      if (v <= VERSION) { setText('sVer', 'Sudah versi terbaru (' + VERSION + ')'); return; }
+      setText('sVer', 'Memasang versi ' + v + '...');
+      return caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); })
+        .then(function () { return navigator.serviceWorker.getRegistration(); })
+        .then(function (r) { return r && r.unregister(); })
+        .then(function () { return fetch('./', { cache: 'reload' }); })
+        .then(function () { location.reload(); });
+    }).catch(function () { setText('sVer', 'Tidak bisa mengecek. Periksa internet.'); });
+  });
+  function openSettings() { setText('sVer', 'Versi ' + VERSION); renderSettings(); $('settings').classList.add('show'); }
   $('gearBtn').addEventListener('click', openSettings);
   $('sClose').addEventListener('click', function () { $('settings').classList.remove('show'); });
   $('sConn').addEventListener('click', function () { $('settings').classList.remove('show'); openSetup(); });
@@ -1540,7 +1555,18 @@
   setInterval(load, REFRESH_MS);
   window.addEventListener('online', load);
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // Versi baru dari GitHub dipasang sendiri: dicek saat dibuka dan tiap jam
+  if ('serviceWorker' in navigator) {
+    var hadSw = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadSw) { hadSw = true; return; }
+      var t = setInterval(function () { // jangan memotong adzan atau isian yang sedang diketik
+        if (az.on || document.querySelector('.dlg.show, .setup.show')) return;
+        clearInterval(t); location.reload();
+      }, 1000);
+    });
+    navigator.serviceWorker.register('sw.js').then(function (r) { setInterval(function () { r.update().catch(function () {}); }, 3600000); }).catch(function () {});
+  }
 </script>
 </body>
 </html>
