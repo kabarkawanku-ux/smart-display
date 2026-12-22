@@ -223,8 +223,119 @@
   .status { position: fixed; right: 3vw; bottom: 1.2vh; font-size: 12px; color: var(--text-faint); }
   .status.offline { color: var(--alert); }
 
+
+  /* ---------- Tombol umum ---------- */
+  .btn { font: 600 17px var(--body); color: var(--text); background: transparent; border: 1.5px solid rgba(244, 241, 234, 0.38); border-radius: 999px; padding: 13px 26px; min-height: 50px; cursor: pointer; }
+  .btn.main { background: var(--sun); border-color: var(--sun); color: #2a1a05; }
+  .btn:focus-visible, .icon:focus-visible, .day:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .btn:disabled { opacity: 0.5; }
+  .icon { width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%; background: rgba(8, 12, 30, 0.26); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+  .icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon.off { color: var(--alert); }
+
+  #clock, #dateBtn { cursor: pointer; }
+  .nextrow { display: flex; align-items: center; gap: 12px; margin-top: 1.2vh; }
+  .nextrow .next { flex: 1; margin-top: 0; min-width: 0; }
+  .pill { display: inline-block; margin-top: 1vh; font: 600 16px var(--body); font-variant-numeric: tabular-nums; border: 0; border-radius: 999px; padding: 9px 16px; background: var(--sun); color: #2a1a05; cursor: pointer; max-width: 34vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Mode: utama, fokus, kalender ---------- */
+  .view { position: fixed; inset: 0; z-index: 2; visibility: hidden; padding: 4vh 4vw; }
+  body[data-view="focus"] #focus, body[data-view="cal"] #cal { visibility: visible; }
+  body[data-view="focus"] .wrap, body[data-view="cal"] .wrap, body[data-view="focus"] .status, body[data-view="cal"] .status { visibility: hidden; }
+  .bar { display: flex; align-items: center; gap: 16px; }
+
+  /* Fokus */
+  #focus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 36%); gap: 3vw; }
+  .fmain { display: flex; flex-direction: column; min-height: 0; }
+  .fmain .now { font: 500 22px var(--body); color: var(--text-soft); font-variant-numeric: tabular-nums; }
+  .ringbox { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .ring { position: relative; height: min(56vh, 50vw); aspect-ratio: 1; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring .bg { stroke: rgba(244, 241, 234, 0.18); }
+  .ring .fg { stroke: var(--sun); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  #focus[data-phase="break"] .fg { stroke: #9be3c0; }
+  .ring .in { position: absolute; inset: 12%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ftime { font-family: var(--display); font-weight: 300; font-variation-settings: 'opsz' 96; font-variant-numeric: tabular-nums; font-size: min(15.5vh, 14vw); line-height: 1; letter-spacing: -0.02em; }
+  .fphase { font-size: 18px; color: var(--text-soft); margin-top: 0.8vh; }
+  .ftask { font-size: 19px; font-weight: 600; margin-top: 1vh; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .fbtns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .choice { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { font: 600 16px var(--body); color: var(--text); background: rgba(255, 255, 255, 0.08); border: 1.5px solid transparent; border-radius: 12px; padding: 11px 16px; min-height: 46px; cursor: pointer; }
+  .chip.on { border-color: var(--sun); color: var(--sun); }
+  .panel h3 { font: 600 16px var(--body); color: var(--text-soft); margin: 2.2vh 0 1vh; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  .pick { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: 500 18px var(--body); color: var(--text); background: none; border: 0; border-radius: 12px; padding: 11px 12px; margin: 0 -12px; min-height: 48px; cursor: pointer; }
+  .pick i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-faint); flex: none; }
+  .pick.on { background: rgba(255, 210, 122, 0.14); }
+  .pick.on i { border: 6px solid var(--sun); }
+  .stat { flex: none; padding-top: 1.8vh; margin-top: 1.4vh; border-top: 1px solid var(--panel-line); color: var(--text-soft); font-size: 17px; }
+  .stat b { color: var(--text); }
+
+  /* Kalender */
+  #cal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 36%); gap: 3vw; }
+  .cmain { display: flex; flex-direction: column; min-height: 0; }
+  .cmain h2 { font: 500 clamp(26px, 5vh, 42px) var(--display); font-variation-settings: 'opsz' 96; letter-spacing: -0.02em; flex: 1; }
+  .dow { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 2vh; font-size: 16px; color: var(--text-soft); text-align: center; }
+  .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 5px; margin-top: 1vh; }
+  .day { font: 400 clamp(20px, 3.8vh, 30px) var(--display); font-variant-numeric: tabular-nums; color: var(--text); background: none; border: 2px solid transparent; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7vh; cursor: pointer; min-width: 0; }
+  .day.out { visibility: hidden; }
+  .day.sun { color: #ffb3a3; }
+  .day.today { background: var(--sun); color: #2a1a05; font-weight: 600; }
+  .day.sel { border-color: var(--text); }
+  .dots { display: flex; gap: 4px; height: 8px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); }
+  .dots i.t { background: none; border: 2px solid #cfe6ff; }
+  .day.today .dots i { background: #2a1a05; } .day.today .dots i.t { background: none; border-color: #2a1a05; }
+  .cclock { font-family: var(--display); font-weight: 300; font-variation-settings: 'opsz' 96; font-variant-numeric: tabular-nums; font-size: clamp(64px, 13vh, 108px); line-height: 0.95; letter-spacing: -0.02em; }
+  .cclock small { font-size: 0.34em; opacity: 0.6; margin-left: 0.15em; }
+  .cnext { font-size: 17px; color: var(--text-soft); margin-top: 0.8vh; }
+  .cday { font: 500 clamp(19px, 3vh, 24px) var(--display); margin: 2vh 0 0.6vh; padding-top: 2vh; border-top: 1px solid var(--panel-line); }
+  .cit { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); gap: 12px; padding: 9px 0; font-size: 17px; line-height: 1.35; }
+  .cit span:first-child { color: var(--text-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cit.done { opacity: 0.5; } .cit.done span:last-child { text-decoration: line-through; }
+  .legend { display: flex; gap: 18px; font-size: 14px; color: var(--text-soft); align-items: center; margin-top: 1vh; }
+  .legend .dots { height: auto; display: inline-flex; margin-right: 6px; }
+
+  /* ---------- Pop up pengingat ---------- */
+  .pop { position: fixed; z-index: 6; top: 3vh; left: 50%; width: min(620px, 92vw); transform: translate(-50%, -130%); visibility: hidden; transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.45s; background: #fdf6e6; color: #221a0c; border-radius: 24px; padding: 24px 28px; box-shadow: 0 18px 60px rgba(4, 8, 24, 0.5); }
+  .pop.show { transform: translate(-50%, 0); visibility: visible; }
+  .pop .when { font-size: 17px; font-weight: 600; color: #9a5a00; display: flex; justify-content: space-between; }
+  .pop .ttl { font: 600 30px/1.2 var(--display); letter-spacing: -0.01em; margin: 4px 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pop .txt { font-size: 18px; line-height: 1.45; color: #5b4f38; white-space: pre-line; }
+  .pop .acts { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .pop .btn { color: #221a0c; border-color: rgba(34, 26, 12, 0.3); }
+  .pop .btn.main { background: #221a0c; border-color: #221a0c; color: #fdf6e6; }
+
+  /* ---------- Layar adzan ---------- */
+  .adzan { position: fixed; inset: 0; z-index: 8; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4vh 5vw; background: radial-gradient(90% 80% at 50% 105%, #1e7a5c 0%, #0b3d31 48%, #052019 100%); }
+  .adzan.show { display: flex; }
+  .adzan .k { font-size: clamp(20px, 3.4vh, 28px); color: #bfe6d3; }
+  .adzan .n { font: 400 clamp(90px, 25vh, 230px)/1 var(--display); font-variation-settings: 'opsz' 96; letter-spacing: -0.03em; }
+  .adzan .t { font-size: clamp(22px, 4vh, 34px); font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1.5vh; }
+  .adzan .h { font-size: 17px; color: #bfe6d3; min-height: 1.5em; margin-top: 1.5vh; }
+  .adzan .acts { display: flex; gap: 16px; margin-top: 4vh; flex-wrap: wrap; justify-content: center; }
+  .adzan .btn { font-size: 21px; padding: 18px 38px; min-height: 66px; }
+
+  /* ---------- Dialog: pengaturan & tambah ---------- */
+  .dlg { position: fixed; inset: 0; z-index: 7; display: none; justify-content: center; align-items: flex-start; padding: 3vh 3vw; background: rgba(5, 9, 24, 0.66); overflow-y: auto; }
+  .dlg.show { display: flex; }
+  .box2 { width: min(760px, 100%); background: #16244a; border: 1px solid var(--panel-line); border-radius: 26px; padding: 28px 32px; }
+  .box2 h2 { font: 500 32px var(--display); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; padding: 15px 0; border-top: 1px solid var(--panel-line); font-size: 18px; font-weight: 600; }
+  .set small { display: block; font-size: 15px; font-weight: 400; color: var(--text-soft); line-height: 1.45; margin-top: 2px; }
+  .set .choice { justify-content: flex-end; }
+  .set.full { grid-template-columns: 1fr; } .set.full .choice { justify-content: flex-start; }
+  .set input[type="range"] { width: 230px; height: 40px; accent-color: var(--sun); }
+  .box2 .foot { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
+  .box2 label { display: block; font-size: 15px; font-weight: 600; color: var(--text-soft); margin-top: 14px; }
+  .box2 .fld { width: 100%; margin-top: 6px; padding: 13px 14px; font: 500 18px var(--body); color: var(--text); background: rgba(0, 0, 0, 0.28); border: 1px solid var(--panel-line); border-radius: 12px; color-scheme: dark; user-select: text; -webkit-user-select: text; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box2 .msg { color: var(--alert); font-size: 16px; line-height: 1.45; margin-top: 12px; }
+
   /* ---------- Layar setup ---------- */
-  .setup { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 10; background: linear-gradient(180deg, var(--sky-top), var(--sky-bot)); }
+  .setup { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 9; background: linear-gradient(180deg, var(--sky-top), var(--sky-bot)); }
   .setup.show { display: flex; }
   .setup form { width: min(540px, 90vw); display: flex; flex-direction: column; gap: 16px; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 28px; padding: 36px; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
   .setup h1 { font-family: var(--display); font-size: 34px; font-weight: 500; font-variation-settings: 'opsz' 96; letter-spacing: -0.02em; }
@@ -237,13 +348,20 @@
   .setup .msg { color: var(--alert); font-size: 15px; min-height: 1.2em; }
 
   @media (orientation: portrait) {
-    .wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    .clock { font-size: clamp(100px, 22vh, 260px); margin-top: 4vh; }
+    .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 2.5vh; padding: 3vh 5vw 3vh; }
+    .clock { font-size: min(15vh, 25vw); margin-top: 2.5vh; }
+    .path { margin-top: 1.5vh; } .path svg { height: 9vh; }
+    .panel { padding: 2.4vh 4vw; }
+    .daily .text { -webkit-line-clamp: 3; }
+    #focus, #cal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.5vh; padding: 3vh 5vw; }
+    .ring { height: min(34vh, 70vw); } .ftime { font-size: min(9vh, 18vw); }
+    .cclock { font-size: 8vh; }
   }
   @media (prefers-reduced-motion: reduce) {
     :root { transition: none; }
     .rain i { animation: none; }
     .mark.soon { animation: none; }
+    .pop, .ring .fg { transition: none; }
   }
 </style>
 </head>
@@ -257,14 +375,21 @@
   <section class="left">
     <div class="top">
       <div>
-        <div class="date" id="date"></div>
-        <div class="hijri" id="hijri"></div>
+        <div id="dateBtn" role="button" tabindex="0" aria-label="Buka kalender">
+          <div class="date" id="date"></div>
+          <div class="hijri" id="hijri"></div>
+        </div>
+        <button class="pill" id="pill" hidden></button>
       </div>
       <div class="weather" id="weather"></div>
     </div>
 
-    <div class="clock" id="clock" aria-live="off">--<span class="colon">:</span>--</div>
-    <div class="next" id="next"></div>
+    <div class="clock" id="clock" role="button" tabindex="0" aria-label="Buka mode fokus"><span id="ckH">--</span><span class="colon">:</span><span id="ckM">--</span><span class="sec" id="ckS"></span></div>
+    <div class="nextrow">
+      <div class="next" id="next"></div>
+      <button class="icon" id="muteBtn"></button>
+      <button class="icon" id="gearBtn" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+    </div>
 
     <div class="path">
       <svg id="arc" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -280,10 +405,83 @@
 </div>
 <div class="status" id="status"></div>
 
+<section class="view" id="focus" aria-label="Mode fokus">
+  <div class="fmain">
+    <div class="bar"><button class="btn" data-go="main">Kembali</button><span class="now" id="fNow"></span></div>
+    <div class="ringbox"><div class="ring">
+      <svg viewBox="0 0 400 400" aria-hidden="true"><circle class="bg" cx="200" cy="200" r="190"/><circle class="fg" id="fRing" cx="200" cy="200" r="190" stroke-dasharray="1193.8" stroke-dashoffset="0"/></svg>
+      <div class="in"><div class="ftime" id="fTime">25:00</div><div class="fphase" id="fPhase"></div><div class="ftask" id="fTask"></div></div>
+    </div></div>
+    <div class="fbtns"><button class="btn main" id="fGo">Mulai</button><button class="btn" id="fSkip">Lewati</button><button class="btn" id="fReset">Ulang dari awal</button></div>
+  </div>
+  <aside class="panel">
+    <h2>Fokus</h2>
+    <div class="choice" id="fLen"></div>
+    <h3>Mengerjakan apa?</h3>
+    <div class="scroll" id="fPick"></div>
+    <div class="stat" id="fStat"></div>
+  </aside>
+</section>
+
+<section class="view" id="cal" aria-label="Kalender">
+  <div class="cmain">
+    <div class="bar">
+      <h2 id="cTitle"></h2>
+      <button class="icon" id="cPrev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon" id="cNextM" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="btn" id="cToday">Hari ini</button>
+      <button class="btn" data-go="main">Kembali</button>
+    </div>
+    <div class="dow"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+    <div class="grid" id="cGrid"></div>
+    <div class="legend"><span><span class="dots"><i></i></span>Agenda</span><span><span class="dots"><i class="t"></i></span>Tugas</span><span id="cMsg"></span></div>
+  </div>
+  <aside class="panel">
+    <div class="cclock" id="cClock"></div>
+    <div class="cnext" id="cNext"></div>
+    <div class="cday" id="cDay"></div>
+    <div class="scroll" id="cItems"></div>
+    <button class="btn main" id="cAdd" style="margin-top:1.5vh;flex:none">Tambah agenda atau tugas</button>
+  </aside>
+</section>
+
+<div class="pop" id="pop" role="alertdialog" aria-live="assertive">
+  <div class="when"><span id="pWhen"></span><span id="pMore"></span></div>
+  <div class="ttl" id="pTtl"></div><div class="txt" id="pTxt"></div><div class="acts" id="pActs"></div>
+</div>
+
+<div class="adzan" id="adzan" role="alertdialog" aria-live="assertive">
+  <div class="k" id="aK"></div><div class="n" id="aN"></div><div class="t" id="aT"></div><div class="h" id="aH"></div>
+  <div class="acts"><button class="btn main" id="aStop">Hentikan</button><button class="btn" id="aMute">Bisukan</button></div>
+</div>
+
+<div class="dlg" id="settings"><div class="box2">
+  <h2>Pengaturan</h2>
+  <div class="set full"><div>Adzan berbunyi untuk<small>Yang dimatikan tetap muncul sebagai pop up tanpa suara.</small></div><div class="choice" id="sAdzan"></div></div>
+  <div class="set"><div>Suara adzan<small id="sFile"></small></div><div class="choice"><button class="chip" id="sPick">Pilih file</button><button class="chip" id="sTest">Coba</button></div></div>
+  <div class="set"><div>Suara adzan Subuh<small id="sFile2"></small></div><div class="choice"><button class="chip" id="sPick2">Pilih file</button></div></div>
+  <div class="set"><div>Volume</div><input type="range" id="sVol" min="0" max="100" aria-label="Volume"></div>
+  <div class="set"><div>Hitung mundur iqamah</div><div class="choice" id="sIqamah"></div></div>
+  <div class="set"><div>Ingatkan sebelum agenda<small>Berlaku juga untuk tugas yang punya jam.</small></div><div class="choice" id="sLead"></div></div>
+  <div class="set"><div>Ringkasan tugas<small>Pop up pukul 09.00 dan 15.00 untuk tugas tanpa jam.</small></div><div class="choice" id="sRecap"></div></div>
+  <div class="set"><div>Bunyi pop up dan timer</div><div class="choice" id="sChime"></div></div>
+  <div class="foot"><button class="btn" id="sConn">Ubah koneksi</button><button class="btn main" id="sClose">Selesai</button></div>
+  <input type="file" id="sInput" accept="audio/*" hidden>
+</div></div>
+
+<div class="dlg" id="adder"><form class="box2" id="addForm" autocomplete="off">
+  <h2>Tambah ke Notion</h2>
+  <div class="choice" id="addKind"></div>
+  <label>Judul<input class="fld" id="addTitle" maxlength="200" required></label>
+  <div class="two"><label>Tanggal<input class="fld" id="addDate" type="date" required></label><label>Jam (boleh kosong)<input class="fld" id="addTime" type="time"></label></div>
+  <div class="msg" id="addMsg" role="status"></div>
+  <div class="foot"><button class="btn" type="button" id="addCancel">Batal</button><button class="btn main" id="addSave">Simpan</button></div>
+</form></div>
+
 <div class="setup" id="setup">
   <form id="setupForm" autocomplete="off">
     <h1>Hubungkan Smart Display</h1>
-    <p>Tempel Web app URL dari Apps Script dan APP_KEY dari Execution log. Keduanya hanya disimpan di tablet ini. Setelah disimpan, tablet akan meminta izin lokasi supaya cuaca dan jadwal sholat mengikuti tempatmu. Untuk membuka layar ini lagi, tahan jam selama 3 detik.</p>
+    <p>Tempel Web app URL dari Apps Script dan APP_KEY dari Execution log. Keduanya hanya disimpan di tablet ini. Setelah disimpan, tablet akan meminta izin lokasi supaya cuaca dan jadwal sholat mengikuti tempatmu. Untuk membuka layar ini lagi, buka Pengaturan lalu pilih Ubah koneksi.</p>
     <label>Web app URL (berakhiran /exec)<input id="cfgApi" type="url" required placeholder="https://script.google.com/macros/s/.../exec"></label>
     <label>APP_KEY<input id="cfgKey" type="text" required spellcheck="false"></label>
     <div class="msg" id="setupMsg" role="status"></div>
@@ -339,7 +537,7 @@
   /* ---------- Tick tiap detik ---------- */
   function tick() {
     var now = jkt();
-    $('clock').innerHTML = pad(now.h) + '<span class="colon">:</span>' + pad(now.m) + '<span class="sec">' + pad(now.s) + '</span>';
+    setText('ckH', pad(now.h)); setText('ckM', pad(now.m)); setText('ckS', pad(now.s));
     $('date').textContent = new Date().toLocaleDateString('id-ID', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     if (state.lastDate && state.lastDate !== now.date) load(); // ganti hari
@@ -348,7 +546,9 @@
 
     updatePhase(now);
     updatePrayer(now);
+    if (featuresReady) tickFeatures(now);
   }
+  var featuresReady = false, heldClock = false;
 
   function updatePhase(now) {
     var p = prayerSecs(), s = now.sec, phase;
@@ -497,6 +697,7 @@
     renderDaily();
     tick();
     renderStatus();
+    if (view === 'focus') renderFocus();
   }
 
   function renderDaily() {
@@ -647,6 +848,9 @@
     }
     state.armedId = null;
     li.classList.add('leaving');
+    finish(id, kind);
+  }
+  function finish(id, kind) {
     state.done[id] = Date.now();
     saveDone();
     setTimeout(renderList, 350);
@@ -762,10 +966,10 @@
     });
   });
 
-  // Tahan jam 3 detik untuk membuka setup
+  // Tahan jam 1,5 detik untuk membuka pengaturan
   (function () {
     var t = null, clock = $('clock');
-    function start() { t = setTimeout(function () { openSetup(); }, 3000); }
+    function start() { heldClock = false; clearTimeout(t); t = setTimeout(function () { heldClock = true; openSettings(); }, 1500); }
     function stop() { clearTimeout(t); }
     clock.addEventListener('touchstart', start, { passive: true });
     clock.addEventListener('touchend', stop);
@@ -790,7 +994,480 @@
     if (document.visibilityState === 'visible') { keepAwake(); load(); }
   });
 
+  /* ================= FITUR: suara, adzan, pop up, fokus, kalender ================= */
+
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function fetchStore(k, def) { try { return Object.assign(def, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return def; } }
+  function setText(id, t) { var el = $(id); if (el.textContent !== t) el.textContent = t; }
+
+  var PRAYERS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+  var opt = fetchStore('sd_opt', { mute: false, off: [], vol: 80, iqamah: 10, lead: 10, recap: true, chime: true });
+  function saveOpt() { store('sd_opt', opt); }
+
+  /* ---------- Pindah mode ---------- */
+  var view = 'main', lastTouch = Date.now();
+  function go(v) {
+    view = v;
+    document.body.dataset.view = v;
+    if (v === 'focus') renderFocus();
+    if (v === 'cal') { var d = jkt().date; cal.sel = d; cal.month = d.slice(0, 7); renderCal(); loadMonth(true); }
+    if (v === 'main') renderList();
+  }
+  document.addEventListener('click', function (ev) {
+    lastTouch = Date.now();
+    var b = ev.target.closest('[data-go]');
+    if (b) go(b.dataset.go);
+  });
+  $('clock').addEventListener('click', function () { if (heldClock) { heldClock = false; return; } go('focus'); });
+  $('dateBtn').addEventListener('click', function () { go('cal'); });
+  $('pill').addEventListener('click', function () { go('focus'); });
+  ['clock', 'dateBtn'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.click(); } });
+  });
+
+  /* ---------- Suara ---------- */
+  var actx = null;
+  function audioCtx() {
+    if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+    if (actx && actx.state === 'suspended') actx.resume().catch(function () {});
+    return actx;
+  }
+  document.addEventListener('click', audioCtx);
+
+  // Lonceng sintetis: untuk pop up, timer, dan cadangan kalau file adzan belum dipilih
+  function bell(notes, gap) {
+    var c = audioCtx();
+    if (!c) return;
+    notes.forEach(function (f, i) {
+      var t = c.currentTime + 0.05 + i * (gap || 0.28);
+      [[1, 1], [2.01, 0.35], [3.02, 0.12]].forEach(function (h) {
+        var o = c.createOscillator(), g = c.createGain();
+        o.frequency.value = f * h[0];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.32 * h[1] * opt.vol / 100), t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + 1.7);
+      });
+    });
+  }
+  function chime() { if (opt.chime && opt.vol > 0) bell([659.3, 880]); }
+
+  // File adzan disimpan di tablet (IndexedDB), tidak di-upload ke mana pun
+  function db(mode, fn) {
+    return new Promise(function (ok, no) {
+      var r = indexedDB.open('smart-display', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('audio'); };
+      r.onerror = function () { no(r.error); };
+      r.onsuccess = function () {
+        var tx = r.result.transaction('audio', mode), q = fn(tx.objectStore('audio'));
+        tx.oncomplete = function () { r.result.close(); ok(q.result); };
+        tx.onerror = tx.onabort = function () { r.result.close(); no(tx.error); };
+      };
+    });
+  }
+  function getAudio(k) { return db('readonly', function (s) { return s.get(k); }).catch(function () { return null; }); }
+
+  /* ---------- Adzan ---------- */
+  var az = { on: false, name: '', audio: null, url: null, muted: false, run: 0, iqEnd: 0, bellT: null, started: 0, test: false };
+
+  function stopSound() {
+    az.run++;
+    clearTimeout(az.bellT);
+    if (az.audio) { az.audio.onended = az.audio.onerror = null; az.audio.pause(); az.audio = null; }
+    if (az.url) { URL.revokeObjectURL(az.url); az.url = null; }
+  }
+  function startAdzan(name, time, test) {
+    if (az.on) stopSound();
+    pauseFocus('adzan');
+    az.on = true; az.name = name; az.muted = false; az.iqEnd = 0; az.started = Date.now(); az.test = !!test;
+    var friday = name === 'Dzuhur' && weekday(jkt().date) === 5;
+    az.friday = friday;
+    setText('aK', 'Waktunya sholat');
+    setText('aN', friday ? 'Jumat' : name);
+    setText('aT', time.replace(':', '.') + (state.data && state.data.location ? ', ' + state.data.location : ''));
+    setText('aH', '');
+    $('aStop').textContent = 'Hentikan'; $('aMute').textContent = 'Bisukan'; $('aMute').hidden = false;
+    $('adzan').classList.add('show');
+    playAdzan();
+  }
+  function playAdzan() {
+    var run = ++az.run;
+    getAudio(az.name === 'Subuh' ? 'subuh' : 'adzan')
+      .then(function (f) { return f || getAudio('adzan'); })
+      .then(function (f) {
+        if (run !== az.run || !az.on) return;
+        if (!f) { bellFallback('File adzan belum dipilih, jadi memakai bunyi lonceng. Pilih filenya di Pengaturan.'); return; }
+        az.url = URL.createObjectURL(f.blob || f);
+        var a = az.audio = new Audio(az.url);
+        a.volume = opt.vol / 100; a.muted = az.muted;
+        a.onended = soundDone;
+        a.onerror = function () { if (run === az.run) { az.audio = null; bellFallback('File adzan tidak bisa diputar. Pilih file MP3 lain di Pengaturan.'); } };
+        a.play().catch(function (e) {
+          if (run !== az.run || !e || e.name !== 'NotAllowedError') return;
+          setText('aH', 'Browser menahan suara. Tap Bunyikan sekali.');
+          az.muted = true; $('aMute').textContent = 'Bunyikan';
+        });
+      });
+  }
+  function bellFallback(msg) {
+    setText('aH', msg);
+    if (!az.muted && opt.vol > 0) bell([392, 523.3, 659.3, 523.3, 392], 0.9);
+    az.bellT = setTimeout(soundDone, 12000);
+  }
+  function soundDone() {
+    if (!az.on) return;
+    if (az.test || az.friday || !opt.iqamah) { closeAdzan(); return; }
+    // Hitung mundur dihitung dari waktu adzan mulai, bukan dari selesainya suara
+    az.iqEnd = az.started + opt.iqamah * 60000;
+    if (az.iqEnd <= Date.now()) { closeAdzan(); return; }
+    setText('aK', 'Menuju iqamah ' + az.name); setText('aH', '');
+    $('aMute').hidden = true; $('aStop').textContent = 'Tutup';
+    tickAdzan();
+  }
+  function tickAdzan() {
+    if (!az.on || !az.iqEnd) return;
+    var left = Math.ceil((az.iqEnd - Date.now()) / 1000);
+    if (left <= 0) { chime(); closeAdzan(); return; }
+    setText('aN', mmss(left));
+  }
+  function closeAdzan() { stopSound(); az.on = false; $('adzan').classList.remove('show'); showPop(); }
+  $('aStop').addEventListener('click', closeAdzan);
+  $('aMute').addEventListener('click', function () {
+    az.muted = !az.muted;
+    if (az.audio) {
+      az.audio.muted = az.muted;
+      if (!az.muted && az.audio.paused) az.audio.play().catch(function () {});
+    }
+    if (!az.muted) setText('aH', '');
+    $('aMute').textContent = az.muted ? 'Bunyikan' : 'Bisukan';
+  });
+
+  /* ---------- Pop up pengingat ---------- */
+  var pops = [], popNow = null, popTimer = null;
+  function pop(p) { p.at = Date.now(); pops.push(p); showPop(); }
+  function showPop() {
+    if (popNow || az.on) return;
+    // Pengingat yang tertahan terlalu lama tidak ditampilkan lagi
+    while (pops.length && Date.now() - pops[0].at > 15 * 60000) pops.shift();
+    if (!pops.length) return;
+    popNow = pops.shift();
+    $('pWhen').textContent = popNow.when; $('pTtl').textContent = popNow.title; $('pTxt').textContent = popNow.text || '';
+    $('pActs').innerHTML = '';
+    (popNow.acts || []).concat(popNow.own ? [] : [{ label: 'Tutup' }]).forEach(function (a, i) {
+      var b = document.createElement('button');
+      b.className = 'btn' + (i === 0 ? ' main' : ''); b.textContent = a.label;
+      b.addEventListener('click', function () { closePop(); if (a.run) a.run(); });
+      $('pActs').appendChild(b);
+    });
+    $('pop').classList.add('show');
+    if (!popNow.quiet) chime();
+    clearTimeout(popTimer);
+    popTimer = setTimeout(closePop, popNow.ttl || 5 * 60000);
+    popCount();
+  }
+  function popCount() { setText('pMore', pops.length ? pops.length + ' lagi' : ''); }
+  function closePop() {
+    clearTimeout(popTimer);
+    $('pop').classList.remove('show');
+    popNow = null;
+    setTimeout(showPop, 500);
+  }
+
+  // Catatan pengingat yang sudah muncul, supaya tidak muncul dua kali walaupun aplikasi dibuka ulang
+  var fired = fetchStore('sd_fired', {});
+  function once(key) {
+    if (fired[key]) return false;
+    fired[key] = Date.now();
+    Object.keys(fired).forEach(function (k) { if (Date.now() - fired[k] > 2 * 86400000) delete fired[k]; });
+    store('sd_fired', fired);
+    return true;
+  }
+
+  function checkPrayer(now) {
+    var p = state.data && state.data.prayer;
+    if (!p || !p.ok) return;
+    p.data.times.forEach(function (t) {
+      if (PRAYERS.indexOf(t.name) < 0) return;
+      var d = now.sec - toSec(t.time), key = 'p|' + now.date + '|' + t.name;
+      if (d >= -600 && d < -540 && once(key + '|10')) {
+        pop({ when: '10 menit lagi', title: t.name + ' ' + t.time.replace(':', '.'), text: pomo.running ? 'Selesaikan dulu yang tanggung, lalu siap-siap wudhu.' : 'Siap-siap wudhu.', ttl: 60000 });
+      }
+      if (d >= 0 && d < 120 && once(key)) {
+        if (opt.mute || opt.off.indexOf(t.name) >= 0) pop({ when: 'Waktunya sholat', title: t.name + ' ' + t.time.replace(':', '.'), quiet: true });
+        else startAdzan(t.name, t.time);
+      }
+    });
+  }
+
+  function remind(x, kind) {
+    var ms = new Date(x.start).getTime(), left = ms - Date.now(), key = 'r|' + x.id + '|' + x.start;
+    var what = kind === 'event' ? 'Agenda' : 'Tugas';
+    function show(when) {
+      pop({
+        when: what + ' ' + when, title: x.title,
+        text: 'Pukul ' + fmtTime(x.start) + (x.location ? ', ' + x.location : ''),
+        acts: [
+          { label: 'Oke' },
+          { label: 'Ingatkan 5 menit lagi', run: function () { setTimeout(function () { if (!isDone(x.id)) show(ms > Date.now() ? dur(Math.round((ms - Date.now()) / 1000)) + ' lagi' : 'sudah mulai'); }, 5 * 60000); } },
+          { label: 'Tandai selesai', run: function () { finish(x.id, kind); } }
+        ], own: true
+      });
+    }
+    if (opt.lead && left > 60000 && left <= opt.lead * 60000 && once(key + '|pre')) show(Math.round(left / 60000) + ' menit lagi');
+    if (left <= 0 && left > -120000 && once(key + '|now')) show('sekarang');
+  }
+
+  function checkItems(now) {
+    var d = state.data;
+    if (!d) return;
+    if (d.agenda.ok) d.agenda.data.forEach(function (e) { if (!e.allDay && !isDone(e.id)) remind(e, 'event'); });
+    if (!d.todos.ok) return;
+    var plain = [];
+    d.todos.data.forEach(function (t) {
+      if (isDone(t.id)) return;
+      if (t.date && t.date.length > 10) { remind({ id: t.id, title: t.title, start: t.date }, 'task'); if (!t.overdue) return; }
+      plain.push(t);
+    });
+    if (!opt.recap || !plain.length) return;
+    [9, 15].forEach(function (h) {
+      if (now.h === h && now.m < 30 && once('s|' + now.date + '|' + h)) {
+        var names = plain.slice(0, 3).map(function (t) { return t.title; });
+        if (plain.length > 3) names.push('dan ' + (plain.length - 3) + ' lainnya');
+        pop({
+          when: h === 9 ? 'Tugas hari ini' : 'Masih menunggu', title: plain.length + ' tugas belum selesai', text: names.join('\n'),
+          acts: [{ label: 'Mulai fokus', run: function () { go('focus'); } }]
+        });
+      }
+    });
+  }
+
+  /* ---------- Fokus (pomodoro) ---------- */
+  var pomo = fetchStore('sd_pomo', { phase: 'focus', running: false, endsAt: 0, left: 0, round: 1, work: 25, rest: 5, id: '', task: '', day: '', count: 0, min: 0 });
+  function savePomo() { store('sd_pomo', pomo); }
+  function phaseLen() { return (pomo.phase === 'focus' ? pomo.work : pomo.phase === 'long' ? pomo.rest * 3 : pomo.rest) * 60; }
+  function pomoLeft() { return pomo.running ? Math.max(0, Math.ceil((pomo.endsAt - Date.now()) / 1000)) : (pomo.left || phaseLen()); }
+  function mmss(s) { return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+  function today() { var d = jkt().date; if (pomo.day !== d) { pomo.day = d; pomo.count = 0; pomo.min = 0; } }
+
+  function startFocus() { pomo.endsAt = Date.now() + pomoLeft() * 1000; pomo.running = true; pomo.why = ''; savePomo(); renderFocus(); }
+  function pauseFocus(why) {
+    if (!pomo.running) return;
+    pomo.left = Math.max(1, pomoLeft()); pomo.running = false; pomo.why = why || '';
+    savePomo(); renderFocus();
+  }
+  function nextPhase(counted) {
+    today();
+    var was = pomo.phase;
+    if (was === 'focus') {
+      if (counted) { pomo.count++; pomo.min += pomo.work; }
+      pomo.phase = pomo.round >= 4 ? 'long' : 'break';
+    } else {
+      pomo.round = was === 'long' ? 1 : pomo.round + 1;
+      pomo.phase = 'focus';
+    }
+    pomo.running = false; pomo.left = 0; pomo.why = '';
+    if (pomo.phase !== 'focus') startFocus(); // istirahat langsung jalan, sesi fokus menunggu kamu siap
+    else { savePomo(); renderFocus(); }
+    if (!counted) return;
+    if (was === 'focus') {
+      var id = pomo.id, acts = [];
+      if (id) acts.push({ label: 'Tugas sudah selesai', run: function () { finish(id, 'task'); pomo.id = ''; pomo.task = ''; savePomo(); renderFocus(); } });
+      pop({ when: 'Sesi fokus selesai', title: 'Istirahat ' + phaseLen() / 60 + ' menit', text: pomo.task || 'Berdiri, minum, jauhkan mata dari layar.', acts: acts, ttl: 120000 });
+    } else {
+      pop({ when: 'Istirahat selesai', title: 'Siap sesi ' + pomo.round + '?', text: pomo.task, acts: [{ label: 'Mulai', run: function () { go('focus'); startFocus(); } }] });
+    }
+  }
+  function tickFocus() {
+    if (pomo.running && Date.now() >= pomo.endsAt) nextPhase(true);
+    var active = pomo.running || pomo.left > 0;
+    $('pill').hidden = !active;
+    if (active) setText('pill', (pomo.phase === 'focus' ? 'Fokus ' : 'Istirahat ') + mmss(pomoLeft()) + (pomo.running ? '' : ', dijeda'));
+    if (view !== 'focus') return;
+    var left = pomoLeft();
+    setText('fTime', mmss(left));
+    $('fRing').style.strokeDashoffset = (1193.8 * (1 - left / phaseLen())).toFixed(1);
+    setText('fNow', $('cClock').dataset.t + ', ' + $('next').textContent);
+  }
+  function renderFocus() {
+    today();
+    var f = pomo.phase === 'focus';
+    $('focus').dataset.phase = f ? 'focus' : 'break';
+    setText('fPhase', !pomo.running && pomo.why === 'adzan' ? 'Dijeda karena adzan' : f ? 'Sesi ' + pomo.round + ' dari 4' : pomo.phase === 'long' ? 'Istirahat panjang' : 'Istirahat');
+    setText('fTask', f ? pomo.task : '');
+    setText('fGo', pomo.running ? 'Jeda' : pomo.left ? 'Lanjutkan' : f ? 'Mulai' : 'Mulai istirahat');
+    $('fSkip').textContent = f ? 'Lewati ke istirahat' : 'Lewati istirahat';
+    $('fLen').innerHTML = [[25, 5], [50, 10]].map(function (l) {
+      return '<button class="chip' + (pomo.work === l[0] ? ' on' : '') + '" data-w="' + l[0] + '" data-r="' + l[1] + '">' + l[0] + ' menit, istirahat ' + l[1] + '</button>';
+    }).join('');
+    var ts = state.data && state.data.todos.ok ? state.data.todos.data.filter(function (t) { return !isDone(t.id); }) : [];
+    $('fPick').innerHTML = ts.map(function (t) {
+      return '<button class="pick' + (t.id === pomo.id ? ' on' : '') + '" data-id="' + esc(t.id) + '"><i></i><span>' + esc(t.title) + '</span></button>';
+    }).join('') || '<div class="empty">Tidak ada tugas hari ini. Kamu tetap bisa memulai tanpa memilih tugas.</div>';
+    $('fStat').innerHTML = pomo.count ? '<b>' + pomo.count + ' sesi</b> selesai hari ini, total ' + pomo.min + ' menit' : 'Belum ada sesi hari ini';
+    tickFocus();
+  }
+  $('fGo').addEventListener('click', function () { if (pomo.running) pauseFocus(); else startFocus(); });
+  $('fSkip').addEventListener('click', function () { nextPhase(false); });
+  $('fReset').addEventListener('click', function () { pomo.phase = 'focus'; pomo.round = 1; pomo.running = false; pomo.left = 0; pomo.why = ''; savePomo(); renderFocus(); });
+  $('fLen').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.chip'); if (!b) return;
+    if (Number(b.dataset.w) === pomo.work) return;
+    pomo.work = Number(b.dataset.w); pomo.rest = Number(b.dataset.r); pomo.running = false; pomo.left = 0; savePomo(); renderFocus();
+  });
+  $('fPick').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.pick'); if (!b) return;
+    var on = b.dataset.id !== pomo.id;
+    pomo.id = on ? b.dataset.id : ''; pomo.task = on ? b.textContent : ''; savePomo(); renderFocus();
+  });
+
+  /* ---------- Kalender ---------- */
+  var cal = { month: '', sel: '', cache: {}, msg: '' };
+  function utc(d) { return new Date(d + 'T00:00:00Z'); }
+  function addDays(d, n) { return new Date(utc(d).getTime() + n * 86400000).toISOString().slice(0, 10); }
+  function weekday(d) { return utc(d).getUTCDay(); }
+  function idDate(d, o) { return utc(d).toLocaleDateString('id-ID', Object.assign({ timeZone: 'UTC' }, o)); }
+  function dayOf(iso) { return iso.length <= 10 ? iso : jkt(new Date(iso)).date; }
+
+  function byDay() {
+    var m = cal.cache[cal.month], o = {};
+    if (!m) return o;
+    function put(d, x) { (o[d] = o[d] || []).push(x); }
+    m.events.forEach(function (e) {
+      if (!e.start) return;
+      var a = dayOf(e.start), z = e.end ? dayOf(e.end) : a;
+      for (var i = 0; i < 60 && a <= z; i++, a = addDays(a, 1)) put(a, { k: 'event', x: e });
+    });
+    m.tasks.forEach(function (t) { if (t.start) put(dayOf(t.start), { k: 'task', x: t }); });
+    return o;
+  }
+  function renderCal() {
+    var first = cal.month + '-01', map = byDay(), now = jkt().date, h = '';
+    setText('cTitle', idDate(first, { month: 'long', year: 'numeric' }));
+    var start = addDays(first, -((weekday(first) + 6) % 7));
+    var last = addDays(new Date(Date.UTC(Number(first.slice(0, 4)), Number(first.slice(5, 7)), 1)).toISOString().slice(0, 10), -1);
+    for (var d = start, i = 0; i < 42 && (d <= last || i % 7); i++, d = addDays(d, 1)) {
+      var its = (map[d] || []).filter(function (q) { return !q.x.done && !isDone(q.x.id); });
+      var ev = its.some(function (q) { return q.k === 'event'; }), ta = its.some(function (q) { return q.k === 'task'; });
+      h += '<button class="day' + (d.slice(0, 7) !== cal.month ? ' out' : '') + (weekday(d) === 0 ? ' sun' : '') + (d === now ? ' today' : '') + (d === cal.sel ? ' sel' : '') + '" data-d="' + d + '">'
+        + Number(d.slice(8)) + '<span class="dots">' + (ev ? '<i></i>' : '') + (ta ? '<i class="t"></i>' : '') + '</span></button>';
+    }
+    $('cGrid').innerHTML = h;
+    setText('cMsg', cal.msg);
+    setText('cDay', idDate(cal.sel, { weekday: 'long', day: 'numeric', month: 'long' }));
+    var list = (map[cal.sel] || []).slice().sort(function (a, b) {
+      function r(q) { return q.x.start.length > 10 ? '1' + new Date(q.x.start).toISOString() : q.k === 'task' ? '2' : '0'; }
+      return r(a) < r(b) ? -1 : 1;
+    });
+    $('cItems').innerHTML = list.map(function (q) {
+      var timed = q.x.start.length > 10;
+      return '<div class="cit' + (q.x.done || isDone(q.x.id) ? ' done' : '') + '"><span>' + (timed ? fmtTime(q.x.start) : q.k === 'task' ? 'Tugas' : 'Seharian') + '</span><span>' + esc(q.x.title) + '</span></div>';
+    }).join('') || '<div class="empty">' + (cal.cache[cal.month] ? 'Kosong.' : 'Memuat dari Notion...') + '</div>';
+  }
+  function loadMonth(force) {
+    var m = cal.month;
+    if (cal.cache[m] && !force) return;
+    cal.msg = 'Memuat...'; renderCal();
+    api('calendar', { month: m, tz: TZ }).then(function (r) { cal.cache[m] = r; cal.msg = ''; })
+      .catch(function (e) { cal.msg = e.message === 'Aksi tidak dikenal' ? 'Code.gs di Apps Script belum versi baru' : 'Gagal memuat. Cek internet, lalu buka lagi.'; })
+      .then(function () { if (view === 'cal') renderCal(); });
+  }
+  function shift(n) {
+    var y = Number(cal.month.slice(0, 4)), m = Number(cal.month.slice(5));
+    cal.month = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+    var t = jkt().date; cal.sel = t.slice(0, 7) === cal.month ? t : cal.month + '-01';
+    cal.msg = ''; renderCal(); loadMonth();
+  }
+  $('cPrev').addEventListener('click', function () { shift(-1); });
+  $('cNextM').addEventListener('click', function () { shift(1); });
+  $('cToday').addEventListener('click', function () { cal.sel = jkt().date; cal.month = cal.sel.slice(0, 7); cal.msg = ''; renderCal(); loadMonth(); });
+  $('cGrid').addEventListener('click', function (ev) { var b = ev.target.closest('.day'); if (b) { cal.sel = b.dataset.d; renderCal(); } });
+
+  // Tambah agenda / tugas
+  var addKind = 'event';
+  function kinds() { $('addKind').innerHTML = [['event', 'Agenda'], ['task', 'Tugas']].map(function (k) { return '<button type="button" class="chip' + (k[0] === addKind ? ' on' : '') + '" data-v="' + k[0] + '">' + k[1] + '</button>'; }).join(''); }
+  $('cAdd').addEventListener('click', function () { kinds(); $('addTitle').value = ''; $('addTime').value = ''; $('addDate').value = cal.sel; setText('addMsg', ''); $('adder').classList.add('show'); $('addTitle').focus(); });
+  $('addKind').addEventListener('click', function (ev) { var b = ev.target.closest('.chip'); if (b) { addKind = b.dataset.v; kinds(); } });
+  $('addCancel').addEventListener('click', function () { $('adder').classList.remove('show'); });
+  $('addForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var date = $('addDate').value;
+    $('addSave').disabled = true; setText('addMsg', 'Menyimpan...');
+    api('add', { kind: addKind, title: $('addTitle').value, date: date, time: $('addTime').value, tz: TZ }).then(function () {
+      $('adder').classList.remove('show');
+      cal.sel = date; cal.month = date.slice(0, 7); renderCal(); loadMonth(true); load();
+    }).catch(function (e) {
+      setText('addMsg', /HTTP 403/.test(e.message) ? 'Notion menolak. Nyalakan "Insert content" di connection Notion-mu, lalu coba lagi.'
+        : e.message === 'Aksi tidak dikenal' ? 'Code.gs di Apps Script belum versi baru.'
+        : 'Belum pasti tersimpan (' + e.message + '). Cek Notion dulu sebelum mencoba lagi.');
+    }).then(function () { $('addSave').disabled = false; });
+  });
+
+  /* ---------- Pengaturan ---------- */
+  var SPK = '<path d="M4 9v6h4l5 4V5L8 9z"/>';
+  function renderMute() {
+    $('muteBtn').innerHTML = '<svg viewBox="0 0 24 24">' + SPK + (opt.mute ? '<path d="M17 9.5l5 5M22 9.5l-5 5"/>' : '<path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/>') + '</svg>';
+    $('muteBtn').classList.toggle('off', opt.mute);
+    $('muteBtn').setAttribute('aria-label', opt.mute ? 'Suara adzan mati, tap untuk menyalakan' : 'Suara adzan menyala, tap untuk mematikan');
+  }
+  $('muteBtn').addEventListener('click', function () { opt.mute = !opt.mute; saveOpt(); renderMute(); flash(opt.mute ? 'Suara adzan dimatikan' : 'Suara adzan dinyalakan'); });
+
+  function chips(id, list, cur, set) {
+    $(id).innerHTML = list.map(function (l, i) { return '<button class="chip' + (cur(l[0]) ? ' on' : '') + '" data-i="' + i + '">' + l[1] + '</button>'; }).join('');
+    $(id).onclick = function (ev) { var b = ev.target.closest('.chip'); if (b) { set(list[b.dataset.i][0]); saveOpt(); renderSettings(); } };
+  }
+  function pickOne(id, key, list) { chips(id, list, function (v) { return opt[key] === v; }, function (v) { opt[key] = v; }); }
+  function renderSettings() {
+    chips('sAdzan', PRAYERS.map(function (p) { return [p, p]; }), function (p) { return opt.off.indexOf(p) < 0; }, function (p) {
+      opt.off = opt.off.indexOf(p) < 0 ? opt.off.concat(p) : opt.off.filter(function (x) { return x !== p; });
+    });
+    pickOne('sIqamah', 'iqamah', [[0, 'Mati'], [5, '5 menit'], [10, '10 menit'], [15, '15 menit']]);
+    pickOne('sLead', 'lead', [[0, 'Mati'], [5, '5 menit'], [10, '10 menit'], [30, '30 menit']]);
+    pickOne('sRecap', 'recap', [[true, 'Nyala'], [false, 'Mati']]);
+    pickOne('sChime', 'chime', [[true, 'Nyala'], [false, 'Mati']]);
+    $('sVol').value = opt.vol;
+    getAudio('adzan').then(function (f) { setText('sFile', f ? 'Memakai ' + f.name : 'Belum ada file, sementara memakai bunyi lonceng.'); });
+    getAudio('subuh').then(function (f) { setText('sFile2', f ? 'Memakai ' + f.name : 'Kalau kosong, memakai file adzan di atas.'); });
+  }
+  function openSettings() { renderSettings(); $('settings').classList.add('show'); }
+  $('gearBtn').addEventListener('click', openSettings);
+  $('sClose').addEventListener('click', function () { $('settings').classList.remove('show'); });
+  $('sConn').addEventListener('click', function () { $('settings').classList.remove('show'); openSetup(); });
+  $('sVol').addEventListener('input', function () { opt.vol = Number(this.value); saveOpt(); });
+  $('sVol').addEventListener('change', function () { if (opt.vol > 0) bell([659.3, 880]); });
+  $('sTest').addEventListener('click', function () { $('settings').classList.remove('show'); var n = jkt(); startAdzan('Dzuhur', pad(n.h) + ':' + pad(n.m), true); });
+  var pickFor = 'adzan';
+  $('sPick').addEventListener('click', function () { pickFor = 'adzan'; $('sInput').click(); });
+  $('sPick2').addEventListener('click', function () { pickFor = 'subuh'; $('sInput').click(); });
+  $('sInput').addEventListener('change', function () {
+    var f = this.files[0], k = pickFor, row = k === 'subuh' ? 'sFile2' : 'sFile';
+    this.value = '';
+    if (!f) return;
+    if (f.size > 40 * 1048576) { setText(row, 'File terlalu besar. Pilih MP3 di bawah 40 MB.'); return; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    db('readwrite', function (s) { return s.put({ name: f.name, blob: f }, k); })
+      .then(renderSettings, function () { setText(row, 'File gagal disimpan. Cek sisa memori tablet.'); });
+  });
+
+  /* ---------- Dipanggil tiap detik ---------- */
+  function tickFeatures(now) {
+    var hm = pad(now.h) + ':' + pad(now.m), c = $('cClock');
+    if (!c.firstChild) c.innerHTML = '<span></span><small></small>';
+    c.dataset.t = hm.replace(':', '.');
+    c.firstChild.textContent = hm; c.lastChild.textContent = pad(now.s);
+    setText('cNext', $('next').textContent);
+    if (!cfg) return;
+    checkPrayer(now);
+    if (now.s % 5 === 0) checkItems(now);
+    tickAdzan();
+    tickFocus();
+    // Kalender kembali sendiri ke layar utama setelah 3 menit tidak disentuh
+    if (view === 'cal' && Date.now() - lastTouch > 180000 && !$('adder').classList.contains('show')) go('main');
+  }
+  renderMute();
+
   /* ---------- Mulai ---------- */
+  featuresReady = true;
   try {
     var cached = JSON.parse(localStorage.getItem('sd_last') || 'null');
     if (cached) { state.data = cached.data; state.lastOk = cached.at; render(); }

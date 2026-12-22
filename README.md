@@ -15,6 +15,10 @@ Aplikasi layar penuh untuk tablet Android di meja kerja. Sekali lirik, langsung 
 - **Cuaca saat ini:** suhu, kondisi, peluang hujan, serta suhu minimum dan maksimum hari ini. Warna langit ikut kelabu saat mendung dan muncul garis hujan saat hujan.
 - **Agenda hari ini** dari database Calendar di Notion. Agenda yang sedang berlangsung diberi sorotan.
 - **Daftar tugas** dari database Tasks di Notion. Tap dua kali untuk menandai selesai, dan statusnya langsung berubah di Notion.
+- **Adzan** saat masuk waktu sholat, dengan tombol Hentikan dan Bisukan, lalu hitung mundur iqamah. Bisa diatur per waktu sholat, dan file suaranya dipilih sendiri dari tablet.
+- **Pop up pengingat** sebelum dan saat agenda dimulai, 10 menit sebelum sholat, serta ringkasan tugas pukul 09.00 dan 15.00.
+- **Mode fokus (pomodoro):** tap jam. Pilih tugas, lalu mulai 25/5 atau 50/10 menit. Timer dijeda otomatis saat adzan.
+- **Mode kalender:** tap tanggal. Agenda dan tugas sebulan dari Notion, jam, dan tombol untuk menambah agenda atau tugas.
 - **Teks harian:** selang-seling ayat Al-Qur'an dan quote dari Notion.
 - **Bisa di-install** sebagai aplikasi layar penuh, layar tetap menyala, dan tetap terbuka saat offline dengan menampilkan data terakhir.
 
@@ -66,7 +70,7 @@ Repo ini hanya berisi **tampilan** aplikasi. Kode server (Google Apps Script) di
 
 ### 2. Notion
 
-1. Buat connection di [Developer portal Notion](https://app.notion.com/developers/connections), lalu nyalakan **Read content** dan **Update content**.
+1. Buat connection di [Developer portal Notion](https://app.notion.com/developers/connections), lalu nyalakan **Read content**, **Update content**, dan **Insert content**.
 2. Di halaman induk yang berisi database Calendar, Tasks, dan Quotes, klik **••• → Connections → + Add connection** dan pilih connection tadi.
 
 ### 3. GitHub Pages
@@ -86,11 +90,16 @@ Repo ini hanya berisi **tampilan** aplikasi. Kode server (Google Apps Script) di
 | Aksi | Cara |
 | --- | --- |
 | Tandai tugas selesai | Tap tugas sekali, lalu tap lagi dalam 3 detik |
-| Ganti URL atau kunci | Tahan angka jam selama 3 detik |
+| Mode fokus | Tap jam |
+| Kalender | Tap hari dan tanggal |
+| Pengaturan | Tap ikon di kanan hitungan mundur sholat, atau tahan jam 1,5 detik |
+| Pilih suara adzan | Pengaturan, lalu Pilih file. Tanpa file, yang berbunyi lonceng |
+| Matikan semua suara adzan | Tap ikon speaker |
+| Ganti URL atau kunci | Pengaturan, lalu Ubah koneksi |
 | Tambah quote | Isi database Quotes di Notion, lalu centang **Aktif** |
 | Tambah atau ubah daftar ayat | Edit `AYAT_LIST` di `Code.gs` |
 
-Data diperbarui otomatis setiap 15 menit, setiap kali aplikasi dibuka, dan saat internet tersambung kembali.
+Data diperbarui otomatis setiap 5 menit, setiap kali aplikasi dibuka, dan saat internet tersambung kembali.
 
 ## Memperbarui
 
@@ -105,6 +114,9 @@ Data diperbarui otomatis setiap 15 menit, setiap kali aplikasi dibuka, dan saat 
 | Halaman 404 di GitHub Pages | File ter-upload di dalam subfolder, atau Pages belum selesai deploy (cek tab **Actions**) |
 | "APP_KEY ditolak" | Kunci salah ketik, atau `generateAppKey` dijalankan ulang |
 | Lokasi tetap di lokasi default | Izin lokasi ditolak. Buka Settings Android, lalu Apps, Smart Display (atau Chrome), Permissions, Location, pilih Allow |
+| Adzan tidak berbunyi | Aplikasi harus terbuka di layar. Cek ikon speaker, volume media tablet, lalu tombol Coba di Pengaturan |
+| Kalender menulis "Code.gs belum versi baru" | `Code.gs` belum di-deploy sebagai New version |
+| Gagal menambah agenda atau tugas | **Insert content** belum dinyalakan di connection Notion |
 | "Gagal terhubung" | Akses deploy belum diset ke **Anyone**, atau URL bukan yang berakhiran `/exec` |
 | Agenda atau tugas error 404 | Connection Notion belum diberi akses ke halaman induk database |
 | Tampilan tidak berubah setelah update | Tutup dan buka lagi aplikasinya, atau hapus cache aplikasi di Settings Android |
