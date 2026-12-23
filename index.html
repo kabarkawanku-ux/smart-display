@@ -163,7 +163,10 @@
   }
   .panel h2 .count { font-family: var(--body); font-size: 14px; font-weight: 500; color: var(--text-faint); }
   /* Satu daftar: agenda (jam di kiri) dan tugas (lingkaran di kiri) */
-  .list { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin: 0 -10px; padding: 0 10px; --t: 0px; --b: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--t), #000 calc(100% - var(--b)), transparent); mask-image: linear-gradient(to bottom, transparent, #000 var(--t), #000 calc(100% - var(--b)), transparent); }
+  .list::-webkit-scrollbar { display: none; }
+  .list.up { --t: 30px; } .list.down { --b: 46px; }
   ul { list-style: none; }
   .item {
     display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto; gap: 14px; align-items: center;
@@ -194,24 +197,21 @@
   .item.leaving { opacity: 0; transform: translateX(12px); transition: opacity 0.35s, transform 0.35s; }
 
   .gap { height: 1.2vh; }
-  .more { font-size: 14px; color: var(--text-faint); padding: 0.8vh 0 0 calc(4.6em + 30px); }
 
   /* Teks harian */
-  .daily { flex: none; margin-top: 2.2vh; padding-top: 2.2vh; border-top: 1px solid var(--panel-line); }
+  .daily { flex: none; margin-top: 0; padding-top: 2vh; border-top: 1px solid var(--panel-line); --k: 1; overflow-y: auto; scrollbar-width: none; }
   .daily .arab {
     font-family: 'Noto Naskh Arabic', 'Amiri', 'Scheherazade New', serif;
     direction: rtl; text-align: right;
-    font-size: clamp(20px, 3.4vh, 28px); line-height: 1.75;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: calc(clamp(20px, 3.4vh, 28px) * var(--k)); line-height: 1.75;
     margin-bottom: 0.8vh;
   }
   .daily .text {
-    font-size: 16px; line-height: 1.55; color: var(--text-soft);
-    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: max(14px, calc(16px * var(--k))); line-height: 1.55; color: var(--text-soft);
   }
   .daily.quote .text {
     font-family: var(--display); font-variation-settings: 'opsz' 48;
-    font-size: clamp(19px, 3.1vh, 25px); font-weight: 400; line-height: 1.35; color: var(--text);
+    font-size: calc(clamp(19px, 3.1vh, 25px) * var(--k)); font-weight: 400; line-height: 1.35; color: var(--text);
     letter-spacing: -0.005em;
   }
   .daily .src { font-size: 13px; font-weight: 600; color: var(--text-faint); margin-top: 0.9vh; }
@@ -336,11 +336,25 @@
   .pill.fast { background: rgba(8, 12, 30, 0.34); color: var(--text); margin-right: 8px; }
   .day.hol { color: #ffb3a3; } .day.today.hol { color: #a3210f; }
   .cnote { font-size: 17px; line-height: 1.4; font-weight: 600; } .cnote .r { color: #ffb3a3; } .cnote .f { color: #a8e6c6; } .cnote span { display: block; }
-  #prep h3 { margin-bottom: 10px; }
-  #todayHead { cursor: pointer; }
-  .prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--panel-line); font-size: 18px; }
-  .prow > span { overflow-wrap: anywhere; line-height: 1.35; } .prow small { display: block; color: var(--alert); font-size: 14px; font-weight: 600; }
-  .box2 .cit { font-size: 18px; }
+  .sbox { width: min(920px, 100%); height: min(640px, 94vh); display: flex; flex-direction: column; }
+  .shead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; } .shead h2 { margin: 0; }
+  .sbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 30px; }
+  .stabs { display: flex; flex-direction: column; gap: 4px; margin-left: -16px; }
+  .stabs button { font: 600 18px var(--body); color: var(--text-soft); background: none; border: 0; border-radius: 12px; padding: 13px 16px; min-height: 50px; text-align: left; cursor: pointer; white-space: nowrap; }
+  .stabs button.on { background: rgba(255, 210, 122, 0.14); color: var(--sun); }
+  .spage { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; padding-right: 8px; }
+  .spage .set:first-child { border-top: 0; padding-top: 8px; }
+  .spage .set { padding: 18px 0; } .spage .set.full { gap: 12px; }
+  .switch { display: flex; align-items: center; gap: 12px; font: 600 18px var(--body); color: var(--text-soft); background: none; border: 0; padding: 8px 0; min-height: 48px; cursor: pointer; }
+  .switch::before { content: attr(data-t); min-width: 1.8em; text-align: right; }
+  .switch::after { content: ''; width: 58px; height: 32px; border-radius: 999px; background: radial-gradient(circle at 16px 50%, #f4f1ea 11px, transparent 12px) rgba(255, 255, 255, 0.18); }
+  .switch.on { color: var(--sun); } .switch.on::after { background: radial-gradient(circle at 42px 50%, #2a1a05 11px, transparent 12px) var(--sun); }
+  .switch:focus-visible, .stabs button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; border-radius: 12px; }
+  @media (max-width: 860px) {
+    .sbox { height: min(800px, 94vh); }
+    .sbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+    .stabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  }
   .step { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 8px; margin-top: 6px; }
   .step button { font: 500 28px/1 var(--body); color: var(--text); background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 12px; min-height: 60px; cursor: pointer; }
   .step .fld { margin: 0; padding: 0 6px; text-align: center; font: 500 32px var(--display); font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
@@ -368,7 +382,6 @@
     .clock { font-size: min(15vh, 25vw); margin-top: 2.5vh; }
     .path { margin-top: 1.5vh; } .path svg { height: 9vh; }
     .panel { padding: 2.4vh 4vw; }
-    .daily .text { -webkit-line-clamp: 3; }
     #focus, #cal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.5vh; padding: 3vh 5vw; }
     .ring { height: min(34vh, 70vw); } .ftime { font-size: min(9vh, 18vw); }
     .cclock { font-size: 8vh; }
@@ -414,7 +427,7 @@
   </section>
 
   <aside class="panel">
-    <h2 id="todayHead" role="button" tabindex="0" aria-label="Hari ini, buka persiapan besok">Hari ini <span class="count" id="listCount"></span></h2>
+    <h2>Hari ini <span class="count" id="listCount"></span></h2>
     <div class="list" id="list"><ul id="items"></ul></div>
     <div class="daily" id="daily" hidden></div>
   </aside>
@@ -472,24 +485,39 @@
   <div class="acts"><button class="btn main" id="aStop">Hentikan</button><button class="btn" id="aMute">Bisukan</button></div>
 </div>
 
-<div class="dlg" id="settings"><div class="box2">
-  <h2>Pengaturan</h2>
-  <div class="set full"><div>Adzan berbunyi untuk<small>Yang dimatikan tetap muncul sebagai pop up tanpa suara.</small></div><div class="choice" id="sAdzan"></div></div>
-  <div class="set"><div>Suara adzan<small id="sFile"></small></div><div class="choice"><button class="chip" id="sPick">Pilih file</button><button class="chip try" id="sTest"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
-  <div class="set"><div>Suara adzan Subuh<small id="sFile2"></small></div><div class="choice"><button class="chip" id="sPick2">Pilih file</button><button class="chip try" id="sTest2"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
-  <div class="set"><div>Volume</div><input type="range" id="sVol" min="0" max="100" aria-label="Volume"></div>
-  <div class="set"><div>Volume Subuh<small>Berlaku juga untuk alarm sahur dan imsak.</small></div><input type="range" id="sVolS" min="0" max="100" aria-label="Volume Subuh"></div>
-  <div class="set"><div>Adzan Subuh mulai pelan<small>Mengeras perlahan selama 30 detik.</small></div><div class="choice" id="sFade"></div></div>
-  <div class="set"><div>Hitung mundur iqamah</div><div class="choice" id="sIqamah"></div></div>
-  <div class="set"><div>Ingatkan sebelum agenda<small>Berlaku juga untuk tugas yang punya jam.</small></div><div class="choice" id="sLead"></div></div>
-  <div class="set"><div>Ringkasan tugas<small>Pop up pukul 09.00 dan 15.00 untuk tugas tanpa jam.</small></div><div class="choice" id="sRecap"></div></div>
-  <div class="set"><div>Persiapan besok<small>Agenda besok dan tugas yang belum selesai.</small></div><div class="choice" id="sPrep"></div></div>
-  <div class="set full"><div>Ingatkan puasa<small>Muncul malam sebelumnya, pukul 19.30.</small></div><div class="choice" id="sFast"></div></div>
-  <div class="set"><div>Hari ini saya puasa<small id="sTodayTxt"></small></div><div class="choice" id="sToday"></div></div>
-  <div class="set"><div>Alarm sahur<small>Sebelum imsak, hanya di hari kamu puasa.</small></div><div class="choice" id="sSahur"></div></div>
-  <div class="set"><div>Tanggal Hijriah<small id="sHijTxt"></small></div><div class="choice" id="sHij"></div></div>
-  <div class="set"><div>Bunyi pop up dan timer</div><div class="choice" id="sChime"></div></div>
-  <div class="foot"><span class="ver" id="sVer"></span><button class="btn" id="sUpd">Cek versi baru</button><button class="btn" id="sConn">Ubah koneksi</button><button class="btn main" id="sClose">Selesai</button></div>
+<div class="dlg" id="settings"><div class="box2 sbox">
+  <div class="shead"><h2>Pengaturan</h2><button class="btn main" id="sClose">Tutup</button></div>
+  <div class="sbody">
+    <div class="stabs" id="sTabs" role="tablist"><button role="tab" data-tab="adzan">Adzan</button><button role="tab" data-tab="subuh">Subuh</button><button role="tab" data-tab="puasa">Puasa</button><button role="tab" data-tab="ingat">Pengingat</button><button role="tab" data-tab="app">Aplikasi</button></div>
+    <div class="spage" id="sPage">
+    <section data-tab="adzan" aria-label="Adzan">
+      <div class="set full"><div>Adzan berbunyi untuk<small>Yang off tetap muncul sebagai pop up tanpa suara.</small></div><div class="choice" id="sAdzan"></div></div>
+      <div class="set"><div>Suara<small id="sFile"></small></div><div class="choice"><button class="chip" id="sPick">Pilih file</button><button class="chip try" id="sTest"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
+      <div class="set"><div>Volume</div><input type="range" id="sVol" min="0" max="100" aria-label="Volume adzan"></div>
+      <div class="set"><div>Hitung mundur iqamah</div><div class="choice" id="sIqamah"></div></div>
+    </section>
+    <section data-tab="subuh" aria-label="Subuh">
+      <div class="set"><div>Suara Subuh<small id="sFile2"></small></div><div class="choice"><button class="chip" id="sPick2">Pilih file</button><button class="chip try" id="sTest2"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1l10 6-10 6z" fill="currentColor"/></svg>Coba</button></div></div>
+      <div class="set"><div>Volume Subuh<small>Berlaku juga untuk alarm sahur dan imsak.</small></div><input type="range" id="sVolS" min="0" max="100" aria-label="Volume Subuh"></div>
+      <div class="set"><div>Mulai pelan<small>Mengeras perlahan selama 30 detik.</small></div><button class="switch" id="sFade" role="switch" aria-label="Subuh mulai pelan"></button></div>
+    </section>
+    <section data-tab="puasa" aria-label="Puasa">
+      <div class="set"><div>Hari ini saya puasa<small id="sTodayTxt"></small></div><button class="switch" id="sToday" role="switch" aria-label="Hari ini saya puasa"></button></div>
+      <div class="set full"><div>Ingatkan puasa<small>Muncul malam sebelumnya, pukul 19.30.</small></div><div class="choice" id="sFast"></div></div>
+      <div class="set full"><div>Alarm sahur<small>Sebelum imsak, hanya di hari kamu puasa.</small></div><div class="choice" id="sSahur"></div></div>
+      <div class="set full"><div>Tanggal Hijriah<small id="sHijTxt"></small></div><div class="choice" id="sHij"></div></div>
+    </section>
+    <section data-tab="ingat" aria-label="Pengingat">
+      <div class="set full"><div>Sebelum agenda dimulai<small>Berlaku juga untuk tugas yang punya jam.</small></div><div class="choice" id="sLead"></div></div>
+      <div class="set"><div>Ringkasan tugas<small>Pop up pukul 09.00 dan 15.00 untuk tugas tanpa jam.</small></div><button class="switch" id="sRecap" role="switch" aria-label="Ringkasan tugas"></button></div>
+      <div class="set"><div>Bunyi pop up dan timer</div><button class="switch" id="sChime" role="switch" aria-label="Bunyi pop up dan timer"></button></div>
+    </section>
+    <section data-tab="app" aria-label="Aplikasi">
+      <div class="set"><div>Versi<small id="sVer"></small></div><button class="chip" id="sUpd">Cek versi baru</button></div>
+      <div class="set"><div>Koneksi<small>Web app URL dan APP_KEY.</small></div><button class="chip" id="sConn">Ubah koneksi</button></div>
+    </section>
+    </div>
+  </div>
   <input type="file" id="sInput" accept="audio/*" hidden>
 </div></div>
 
@@ -502,17 +530,6 @@
   <div class="msg" id="timerMsg" role="status"></div>
   <div class="foot"><button class="btn" type="button" id="timerCancel">Batal</button><button class="btn main">Pakai waktu ini</button></div>
 </form></div>
-
-<div class="dlg" id="prep"><div class="box2">
-  <h2 id="bTitle"></h2>
-  <div class="cnote" id="bNote"></div>
-  <h3>Jadwal besok</h3>
-  <div id="bAgenda"></div>
-  <h3>Belum selesai hari ini</h3>
-  <div id="bTasks"></div>
-  <div class="msg" id="bMsg" role="status"></div>
-  <div class="foot"><button class="btn" id="bAll">Geser semua ke besok</button><button class="btn main" id="bClose">Tutup</button></div>
-</div></div>
 
 <div class="dlg" id="adder"><form class="box2" id="addForm" autocomplete="off">
   <h2>Tambah ke Notion</h2>
@@ -539,7 +556,7 @@
   var TZ = (function () {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta'; } catch (e) { return 'Asia/Jakarta'; }
   })();
-  var VERSION = 14; // samakan dengan nomor di sw.js
+  var VERSION = 15; // samakan dengan nomor di sw.js
   var REFRESH_MS = 5 * 60 * 1000;
   var DONE_TTL = 30 * 60 * 1000; // item yang dicentang disembunyikan 30 menit sambil menunggu Notion
   var HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
@@ -821,25 +838,36 @@
   }
 
   // Kalau daftar lebih panjang dari ruang yang ada, potong rapi dan tulis sisanya
+  // Quote selalu utuh: hurufnya mengecil kalau perlu, dan daftar di atasnya tetap kebagian ruang lalu di-scroll
   function fitList() {
-    var box = $('list'), ul = $('items');
-    var items = ul.querySelectorAll('.item');
-    var hidden = 0;
-    for (var i = items.length - 1; i >= 0 && ul.scrollHeight > box.clientHeight; i--) {
-      items[i].remove();
-      hidden++;
-      var last = ul.lastElementChild;
-      if (last && last.classList.contains('gap')) last.remove();
+    var box = $('list'), q = $('daily');
+    if (!q.hidden) {
+      var pn = q.parentNode, room = pn.getBoundingClientRect().bottom - parseFloat(getComputedStyle(pn).paddingBottom) - 1 - box.getBoundingClientRect().top; // tinggi daftar + quote
+      if (room < 60) return;
+      var max = room - Math.min($('items').offsetHeight, room * 0.25), k = 1;
+      q.style.maxHeight = 'none';
+      q.style.setProperty('--k', 1);
+      while (q.offsetHeight > max && k > 0.7) { k -= 0.05; q.style.setProperty('--k', k.toFixed(2)); }
+      q.style.maxHeight = Math.floor(max) + 'px';
     }
-    if (hidden) {
-      var more = document.createElement('li');
-      more.className = 'more';
-      more.textContent = '+' + hidden + ' lainnya';
-      ul.appendChild(more);
-      var all = ul.querySelectorAll('.item');
-      if (ul.scrollHeight > box.clientHeight && all.length) { all[all.length - 1].remove(); more.textContent = '+' + (hidden + 1) + ' lainnya'; }
-    }
+    listEdge();
   }
+  function listEdge() {
+    var b = $('list');
+    b.classList.toggle('up', b.scrollTop > 2);
+    b.classList.toggle('down', b.scrollTop + b.clientHeight < b.scrollHeight - 2);
+  }
+  // Hitung ulang saat font selesai dimuat, isi berganti, atau layar diputar
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { requestAnimationFrame(fitList); });
+    ['list', 'items', 'daily'].forEach(function (id) { ro.observe($(id)); });
+  }
+  // Setelah 1 menit tidak disentuh, daftar kembali ke atas
+  var listT = null;
+  $('list').addEventListener('scroll', function () {
+    listEdge(); clearTimeout(listT);
+    if (this.scrollTop > 2) listT = setTimeout(function () { $('list').scrollTo({ top: 0, behavior: 'smooth' }); }, 60000);
+  }, { passive: true });
   window.addEventListener('resize', function () { renderList(); });
 
   function renderStatus() {
@@ -1046,7 +1074,7 @@
   function setText(id, t) { var el = $(id); if (el.textContent !== t) el.textContent = t; }
 
   var PRAYERS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
-  var opt = fetchStore('sd_opt', { mute: false, off: [], vol: 80, iqamah: 10, lead: 10, recap: true, chime: true, fade: true, prep: 20, fast: ['sk', 'ab', 'as', 'rm'], sahur: 45, hij: 0 });
+  var opt = fetchStore('sd_opt', { mute: false, off: [], vol: 80, iqamah: 10, lead: 10, recap: true, chime: true, fade: true, fast: ['sk', 'ab', 'as', 'rm'], sahur: 45, hij: 0 });
   if (opt.volS === undefined) opt.volS = opt.vol;
   function saveOpt() { store('sd_opt', opt); }
 
@@ -1513,7 +1541,7 @@
 
   function checkEvening(now) {
     var m = now.h * 60 + now.m, tm = addDays(now.date, 1), f = fastName(tm), p = prayerSecs();
-    if (f && m >= 1170 && m < 1320 && fasts[tm] === undefined && once('e|' + tm)) {
+    if (f && p && m >= 1170 && m < 1320 && fasts[tm] === undefined && once('e|' + tm)) {
       var ram = f === 'puasa Ramadhan';
       if (!ram || hijri(tm).d === 1) pop({
         when: 'Besok', title: f.replace(/^./, 'P'), own: true, ttl: 30 * 60000,
@@ -1521,71 +1549,7 @@
         acts: [{ label: 'Ya, saya puasa', run: function () { setFast(tm, true); } }, { label: 'Tidak', run: function () { setFast(tm, false); } }]
       });
     }
-    if (opt.prep && now.h >= opt.prep && now.h < opt.prep + 2 && once('b|' + now.date)) {
-      loadTomorrow().then(function () {
-        var a = tomorrowItems().length, t = openTasks().length;
-        if (a || t || HOLIDAYS[tm]) pop({
-          when: 'Persiapan besok', title: (a ? a + ' jadwal besok' : 'Besok belum ada jadwal') + (t ? ', ' + t + ' tugas tersisa' : ''),
-          text: HOLIDAYS[tm] ? 'Besok ' + holText(HOLIDAYS[tm]) + '.' : '', acts: [{ label: t ? 'Rapikan' : 'Lihat', run: openPrep }], ttl: 30 * 60000
-        });
-      });
-    }
   }
-
-  /* ---------- Persiapan besok ---------- */
-  function openTasks() { return state.data && state.data.todos.ok ? state.data.todos.data.filter(function (t) { return !isDone(t.id); }) : []; }
-  function loadTomorrow() {
-    var m = addDays(jkt().date, 1).slice(0, 7);
-    return api('calendar', { month: m, tz: TZ }).then(function (r) { cal.cache[m] = r; return true; }, function () { return false; });
-  }
-  function tomorrowItems() {
-    var tm = addDays(jkt().date, 1);
-    return (byDay(tm.slice(0, 7))[tm] || []).filter(function (q) { return !q.x.done && !isDone(q.x.id); }).sort(byTime);
-  }
-  function openPrep() { setText('bMsg', ''); renderPrep(true); $('prep').classList.add('show'); loadTomorrow().then(function (ok) { renderPrep(false); if (!ok) setText('bMsg', 'Jadwal besok gagal dimuat. Cek internet.'); }); }
-  function renderPrep(loading) {
-    var tm = addDays(jkt().date, 1), its = tomorrowItems(), ts = openTasks();
-    setText('bTitle', 'Besok, ' + idDate(tm, { weekday: 'long', day: 'numeric', month: 'long' }));
-    $('bNote').innerHTML = dayNote(tm);
-    $('bAgenda').innerHTML = its.map(itemRow).join('') || '<div class="empty">' + (loading ? 'Memuat dari Notion...' : 'Belum ada jadwal.') + '</div>';
-    $('bTasks').innerHTML = ts.map(function (t) {
-      return '<div class="prow" data-id="' + esc(t.id) + '"><span>' + esc(t.title) + (t.overdue ? '<small>Lewat tenggat</small>' : '') + '</span><button class="chip" data-do="move">Ke besok</button><button class="chip" data-do="done">Selesai</button></div>';
-    }).join('') || '<div class="empty">Semua tugas hari ini sudah beres.</div>';
-    $('bAll').hidden = ts.length < 2;
-  }
-  function moveTask(id) {
-    var t = openTasks().filter(function (x) { return x.id === id; })[0], tm = addDays(jkt().date, 1);
-    if (!t) return Promise.resolve();
-    return api('move', { id: id, date: tm, start: t.date, tz: TZ }).then(function () {
-      state.data.todos.data = state.data.todos.data.filter(function (x) { return x.id !== id; });
-      store('sd_last', { data: state.data, at: state.lastOk });
-      if (pomo.id === id && !pomo.running) { pomo.id = ''; pomo.task = ''; savePomo(); }
-      // Kalender ikut diperbarui tanpa menunggu Notion
-      var hm = t.date && t.date.length > 10 ? fmtTime(t.date).replace('.', ':') : '';
-      Object.keys(cal.cache).forEach(function (m) { cal.cache[m].tasks = cal.cache[m].tasks.filter(function (x) { return x.id !== id; }); });
-      if (cal.cache[tm.slice(0, 7)]) cal.cache[tm.slice(0, 7)].tasks.push({ id: id, title: t.title, start: hm ? new Date(tm + 'T' + hm + ':00').toISOString() : tm, done: false });
-      renderPrep(false); renderList();
-    });
-  }
-  function moveFail(e) { setText('bMsg', e.message === 'Aksi tidak dikenal' ? 'Code.gs di Apps Script belum versi baru.' : 'Gagal menggeser (' + e.message + '). Coba lagi.'); renderPrep(false); }
-  $('bTasks').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-do]'); if (!b) return;
-    var id = b.closest('.prow').dataset.id;
-    setText('bMsg', '');
-    if (b.dataset.do === 'done') { finish(id, 'task'); renderPrep(false); return; }
-    b.disabled = true; b.textContent = 'Menggeser...';
-    moveTask(id).catch(moveFail);
-  });
-  $('bAll').addEventListener('click', function () {
-    var ids = openTasks().map(function (t) { return t.id; }), n = 0;
-    $('bAll').disabled = true;
-    ids.reduce(function (p, id) {
-      return p.then(function () { setText('bMsg', 'Menggeser ' + (++n) + ' dari ' + ids.length + '...'); return moveTask(id); });
-    }, Promise.resolve()).then(function () { setText('bMsg', ''); }, moveFail).then(function () { $('bAll').disabled = false; });
-  });
-  $('bClose').addEventListener('click', function () { $('prep').classList.remove('show'); });
-  $('todayHead').addEventListener('click', openPrep);
-  $('todayHead').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openPrep(); } });
 
   /* ---------- Kalender ---------- */
   var cal = { month: '', sel: '', cache: {}, msg: '' };
@@ -1679,35 +1643,46 @@
   function renderMute() {
     $('muteBtn').innerHTML = '<svg viewBox="0 0 24 24">' + SPK + (opt.mute ? '<path d="M17 9.5l5 5M22 9.5l-5 5"/>' : '<path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12"/>') + '</svg>';
     $('muteBtn').classList.toggle('off', opt.mute);
-    $('muteBtn').setAttribute('aria-label', opt.mute ? 'Suara adzan mati, tap untuk menyalakan' : 'Suara adzan menyala, tap untuk mematikan');
+    $('muteBtn').setAttribute('aria-label', opt.mute ? 'Suara adzan off' : 'Suara adzan on');
   }
-  $('muteBtn').addEventListener('click', function () { opt.mute = !opt.mute; saveOpt(); renderMute(); flash(opt.mute ? 'Suara adzan dimatikan' : 'Suara adzan dinyalakan'); });
+  $('muteBtn').addEventListener('click', function () { opt.mute = !opt.mute; saveOpt(); renderMute(); flash(opt.mute ? 'Suara adzan off' : 'Suara adzan on'); });
 
   function chips(id, list, cur, set) {
     $(id).innerHTML = list.map(function (l, i) { return '<button class="chip' + (cur(l[0]) ? ' on' : '') + '" data-i="' + i + '">' + l[1] + '</button>'; }).join('');
     $(id).onclick = function (ev) { var b = ev.target.closest('.chip'); if (b) { set(list[b.dataset.i][0]); saveOpt(); renderSettings(); } };
   }
   function pickOne(id, key, list) { chips(id, list, function (v) { return opt[key] === v; }, function (v) { opt[key] = v; }); }
+  function sw(id, on, set) {
+    var b = $(id);
+    b.classList.toggle('on', on); b.dataset.t = on ? 'On' : 'Off'; b.setAttribute('aria-checked', on);
+    b.onclick = function () { set(!on); saveOpt(); renderSettings(); };
+  }
+  function sTab(t) {
+    document.querySelectorAll('#sTabs button').forEach(function (b) { var on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#sPage section').forEach(function (x) { x.hidden = x.dataset.tab !== t; });
+    $('sPage').scrollTop = 0;
+  }
+  $('sTabs').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) sTab(b.dataset.tab); });
+  sTab('adzan');
   function renderSettings() {
     chips('sAdzan', PRAYERS.map(function (p) { return [p, p]; }), function (p) { return opt.off.indexOf(p) < 0; }, function (p) {
       opt.off = opt.off.indexOf(p) < 0 ? opt.off.concat(p) : opt.off.filter(function (x) { return x !== p; });
     });
-    pickOne('sIqamah', 'iqamah', [[0, 'Mati'], [5, '5 menit'], [10, '10 menit'], [15, '15 menit']]);
-    pickOne('sLead', 'lead', [[0, 'Mati'], [5, '5 menit'], [10, '10 menit'], [30, '30 menit']]);
-    pickOne('sRecap', 'recap', [[true, 'Nyala'], [false, 'Mati']]);
-    pickOne('sFade', 'fade', [[true, 'Nyala'], [false, 'Mati']]);
-    pickOne('sPrep', 'prep', [[0, 'Mati'], [19, '19.00'], [20, '20.00'], [21, '21.00']]);
+    pickOne('sIqamah', 'iqamah', [[0, 'Off'], [5, '5 menit'], [10, '10 menit'], [15, '15 menit']]);
+    pickOne('sLead', 'lead', [[0, 'Off'], [5, '5 menit'], [10, '10 menit'], [30, '30 menit']]);
+    sw('sRecap', opt.recap, function (v) { opt.recap = v; });
+    sw('sFade', opt.fade, function (v) { opt.fade = v; });
     chips('sFast', [['sk', 'Senin Kamis'], ['ab', 'Ayyamul Bidh'], ['as', 'Arafah dan Asyura'], ['rm', 'Ramadhan']], function (k) { return opt.fast.indexOf(k) >= 0; }, function (k) {
       opt.fast = opt.fast.indexOf(k) < 0 ? opt.fast.concat(k) : opt.fast.filter(function (x) { return x !== k; });
     });
-    pickOne('sSahur', 'sahur', [[0, 'Mati'], [30, '30 menit'], [45, '45 menit'], [60, '60 menit']]);
+    pickOne('sSahur', 'sahur', [[0, 'Off'], [30, '30 menit'], [45, '45 menit'], [60, '60 menit']]);
     var td = jkt().date;
-    chips('sToday', [[true, 'Ya'], [false, 'Tidak']], function (v) { return isFast(td) === v; }, function (v) { setFast(td, v); });
+    sw('sToday', isFast(td), function (v) { setFast(td, v); });
     setText('sTodayTxt', fastName(td) ? 'Hari ini ' + fastName(td) + '.' : '');
     pickOne('sHij', 'hij', [[-1, 'Mundur 1'], [0, 'Kemenag'], [1, 'Maju 1']]);
     setText('sHijTxt', 'Sekarang ' + hijText(td) + '. Geser kalau berbeda dengan yang kamu ikuti.');
     renderHijri();
-    pickOne('sChime', 'chime', [[true, 'Nyala'], [false, 'Mati']]);
+    sw('sChime', opt.chime, function (v) { opt.chime = v; });
     $('sVol').value = opt.vol; $('sVolS').value = opt.volS;
     getAudio('adzan').then(function (f) { setText('sFile', f ? 'Memakai ' + f.name : 'Belum ada file, sementara memakai bunyi lonceng.'); });
     getAudio('subuh').then(function (f) { setText('sFile2', f ? 'Memakai ' + f.name : 'Kalau kosong, memakai file adzan di atas.'); });
